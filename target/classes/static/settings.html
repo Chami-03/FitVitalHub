@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FitVital Hub - System Settings</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        .sidebar { background: #2196F3; color: white; height: 100vh; padding: 20px; }
+        .content { padding: 20px; }
+        .card { transition: all 0.3s; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .settings-icon { font-size: 2rem; color: #2196F3; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+<div class="d-flex">
+    <div class="sidebar col-3">
+        <h4>FitVital Hub</h4>
+        <ul class="list-unstyled">
+            <li><a href="/admin-dashboard.html" class="text-white">Dashboard</a></li>
+            <li><a href="/users.html" class="text-white">Manage Users</a></li>
+            <li><a href="/Scheduling.html" class="text-white">Scheduling</a></li>
+            <li><a href="/reports.html" class="text-white">System Reports</a></li>
+            <li><a href="/settings.html" class="text-white">System Settings</a></li>
+            <li><a href="/login.html" class="text-white">Logout</a></li>
+        </ul>
+    </div>
+    <div class="content col-9">
+        <h2 class="mb-4">System Settings</h2>
+
+        <!-- Settings Categories -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="card text-center h-100" onclick="showSettingsSection('general')">
+                    <div class="card-body">
+                        <i class="bi bi-gear settings-icon"></i>
+                        <h5 class="card-title">General Settings</h5>
+                        <p class="card-text">Configure system-wide settings, timezone, and appearance.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center h-100" onclick="showSettingsSection('security')">
+                    <div class="card-body">
+                        <i class="bi bi-shield-lock settings-icon"></i>
+                        <h5 class="card-title">Security Settings</h5>
+                        <p class="card-text">Manage password policies, session timeouts, and access controls.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center h-100" onclick="showSettingsSection('notifications')">
+                    <div class="card-body">
+                        <i class="bi bi-bell settings-icon"></i>
+                        <h5 class="card-title">Notification Settings</h5>
+                        <p class="card-text">Configure email templates, SMS settings, and alert preferences.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center h-100" onclick="showSettingsSection('backup')">
+                    <div class="card-body">
+                        <i class="bi bi-cloud-arrow-up settings-icon"></i>
+                        <h5 class="card-title">Backup & Recovery</h5>
+                        <p class="card-text">Schedule database backups and manage recovery options.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center h-100" onclick="showSettingsSection('integrations')">
+                    <div class="card-body">
+                        <i class="bi bi-puzzle settings-icon"></i>
+                        <h5 class="card-title">Integrations</h5>
+                        <p class="card-text">Configure third-party service integrations and APIs.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center h-100" onclick="showSettingsSection('audit')">
+                    <div class="card-body">
+                        <i class="bi bi-list-check settings-icon"></i>
+                        <h5 class="card-title">Audit Logs</h5>
+                        <p class="card-text">View system activity logs and user action history.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Sections - Initially Hidden -->
+        <div id="generalSettings" class="settings-section" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3>General Settings</h3>
+                <button class="btn btn-outline-secondary" onclick="hideSettingsSection()">
+                    <i class="bi bi-arrow-left"></i> Back to All Settings
+                </button>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">System Information</h5>
+                    <div class="mb-3 row">
+                        <label class="col-sm-3 col-form-label">System Name:</label>
+                        <div class="col-sm-9">
+                            <input type="text" class="form-control" value="FitVital Hub" id="systemName">
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-3 col-form-label">Admin Email:</label>
+                        <div class="col-sm-9">
+                            <input type="email" class="form-control" value="admin@fitvitalhub.com" id="adminEmail">
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-3 col-form-label">Contact Phone:</label>
+                        <div class="col-sm-9">
+                            <input type="tel" class="form-control" value="+1 555-123-4567" id="contactPhone">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Regional Settings</h5>
+                    <div class="mb-3 row">
+                        <label class="col-sm-3 col-form-label">Timezone:</label>
+                        <div class="col-sm-9">
+                            <select class="form-select" id="timezone">
+                                <option value="UTC">UTC</option>
+                                <option value="EST" selected>Eastern Time (EST)</option>
+                                <option value="CST">Central Time (CST)</option>
+                                <option value="MST">Mountain Time (MST)</option>
+                                <option value="PST">Pacific Time (PST)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-3 col-form-label">Date Format:</label>
+                        <div class="col-sm-9">
+                            <select class="form-select" id="dateFormat">
+                                <option value="MM/DD/YYYY" selected>MM/DD/YYYY</option>
+                                <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                                <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-3 col-form-label">Time Format:</label>
+                        <div class="col-sm-9">
+                            <select class="form-select" id="timeFormat">
+                                <option value="12h" selected>12-hour (AM/PM)</option>
+                                <option value="24h">24-hour</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Appearance</h5>
+                    <div class="mb-3 row">
+                        <label class="col-sm-3 col-form-label">Theme:</label>
+                        <div class="col-sm-9">
+                            <select class="form-select" id="theme">
+                                <option value="light" selected>Light</option>
+                                <option value="dark">Dark</option>
+                                <option value="auto">System Default</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-3 col-form-label">Primary Color:</label>
+                        <div class="col-sm-9">
+                            <input type="color" class="form-control form-control-color" value="#2196F3" id="primaryColor">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-end">
+                <button class="btn btn-primary" onclick="saveGeneralSettings()">Save Changes</button>
+            </div>
+        </div>
+
+        <div id="securitySettings" class="settings-section" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3>Security Settings</h3>
+                <button class="btn btn-outline-secondary" onclick="hideSettingsSection()">
+                    <i class="bi bi-arrow-left"></i> Back to All Settings
+                </button>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Password Policy</h5>
+                    <div class="mb-3 row">
+                        <label class="col-sm-5 col-form-label">Minimum Password Length:</label>
+                        <div class="col-sm-7">
+                            <input type="number" class="form-control" value="8" min="6" max="30" id="minPasswordLength">
+                        </div>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="requireUppercase" checked>
+                        <label class="form-check-label" for="requireUppercase">Require at least one uppercase letter</label>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="requireLowercase" checked>
+                        <label class="form-check-label" for="requireLowercase">Require at least one lowercase letter</label>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="requireNumbers" checked>
+                        <label class="form-check-label" for="requireNumbers">Require at least one number</label>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="requireSpecial">
+                        <label class="form-check-label" for="requireSpecial">Require at least one special character</label>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-5 col-form-label">Password Expiry Days:</label>
+                        <div class="col-sm-7">
+                            <input type="number" class="form-control" value="90" min="0" id="passwordExpiryDays">
+                            <div class="form-text">Set to 0 for no expiration</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Session Settings</h5>
+                    <div class="mb-3 row">
+                        <label class="col-sm-5 col-form-label">Session Timeout (minutes):</label>
+                        <div class="col-sm-7">
+                            <input type="number" class="form-control" value="30" min="5" id="sessionTimeout">
+                        </div>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="enforceOneSession" checked>
+                        <label class="form-check-label" for="enforceOneSession">Enforce single session per user</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Two-Factor Authentication</h5>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="enable2FA">
+                        <label class="form-check-label" for="enable2FA">Enable Two-Factor Authentication</label>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Required for:</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="admin" id="2faAdmin" checked>
+                            <label class="form-check-label" for="2faAdmin">Administrators</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="doctor" id="2faDoctor">
+                            <label class="form-check-label" for="2faDoctor">Doctors</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="staff" id="2faStaff">
+                            <label class="form-check-label" for="2faStaff">Staff</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-end">
+                <button class="btn btn-primary" onclick="saveSecuritySettings()">Save Changes</button>
+            </div>
+        </div>
+
+        <div id="notificationsSettings" class="settings-section" style="display: none;">
+            <!-- Notification settings content would go here -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3>Notification Settings</h3>
+                <button class="btn btn-outline-secondary" onclick="hideSettingsSection()">
+                    <i class="bi bi-arrow-left"></i> Back to All Settings
+                </button>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Email Notifications</h5>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="enableEmailNotifications" checked>
+                        <label class="form-check-label" for="enableEmailNotifications">Enable Email Notifications</label>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Send emails for:</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="emailAppointments" checked>
+                            <label class="form-check-label" for="emailAppointments">Appointment Reminders</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="emailReports" checked>
+                            <label class="form-check-label" for="emailReports">New Reports Available</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="emailPasswordReset" checked>
+                            <label class="form-check-label" for="emailPasswordReset">Password Reset Requests</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">SMS Notifications</h5>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="enableSmsNotifications">
+                        <label class="form-check-label" for="enableSmsNotifications">Enable SMS Notifications</label>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Send SMS for:</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="smsAppointments" checked>
+                            <label class="form-check-label" for="smsAppointments">Appointment Reminders</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="smsUrgent">
+                            <label class="form-check-label" for="smsUrgent">Urgent Notifications</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-end">
+                <button class="btn btn-primary" onclick="saveNotificationSettings()">Save Changes</button>
+            </div>
+        </div>
+
+        <div id="backupSettings" class="settings-section" style="display: none;">
+            <!-- Backup settings content would go here -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3>Backup & Recovery</h3>
+                <button class="btn btn-outline-secondary" onclick="hideSettingsSection()">
+                    <i class="bi bi-arrow-left"></i> Back to All Settings
+                </button>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Automated Backups</h5>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="enableAutoBackup" checked>
+                        <label class="form-check-label" for="enableAutoBackup">Enable Automated Backups</label>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-4 col-form-label">Backup Frequency:</label>
+                        <div class="col-sm-8">
+                            <select class="form-select" id="backupFrequency">
+                                <option value="daily" selected>Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-4 col-form-label">Time of Day:</label>
+                        <div class="col-sm-8">
+                            <input type="time" class="form-control" value="02:00" id="backupTime">
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-4 col-form-label">Retention Period (days):</label>
+                        <div class="col-sm-8">
+                            <input type="number" class="form-control" value="30" min="1" id="retentionPeriod">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Manual Backup</h5>
+                    <p>Create a manual backup of the database and system settings.</p>
+                    <button class="btn btn-primary" onclick="startManualBackup()">Start Backup Now</button>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Restore from Backup</h5>
+                    <p class="text-danger">Warning: Restoring from a backup will replace all current data.</p>
+                    <div class="mb-3">
+                        <label for="backupFile" class="form-label">Select Backup File</label>
+                        <input class="form-control" type="file" id="backupFile">
+                    </div>
+                    <button class="btn btn-danger" onclick="confirmRestore()">Restore System</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="integrationsSettings" class="settings-section" style="display: none;">
+            <!-- Integrations content would go here -->
+        </div>
+
+        <div id="auditSettings" class="settings-section" style="display: none;">
+            <!-- Audit logs content would go here -->
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Show selected settings section
+    function showSettingsSection(section) {
+        // Hide all sections
+        document.querySelectorAll('.settings-section').forEach(el => {
+            el.style.display = 'none';
+        });
+
+        // Show selected section
+        document.getElementById(section + 'Settings').style.display = 'block';
+    }
+
+    // Hide settings section and show categories
+    function hideSettingsSection() {
+        document.querySelectorAll('.settings-section').forEach(el => {
+            el.style.display = 'none';
+        });
+    }
+
+    // Save general settings
+    function saveGeneralSettings() {
+        // In a real application, this would make an API call
+        alert('General settings saved successfully!');
+    }
+
+    // Save security settings
+    function saveSecuritySettings() {
+        // In a real application, this would make an API call
+        alert('Security settings saved successfully!');
+    }
+
+    // Save notification settings
+    function saveNotificationSettings() {
+        // In a real application, this would make an API call
+        alert('Notification settings saved successfully!');
+    }
+
+    // Start manual backup
+    function startManualBackup() {
+        // In a real application, this would trigger a backup process
+        alert('Manual backup started. This may take a few minutes.');
+    }
+
+    // Confirm restore
+    function confirmRestore() {
+        if (confirm('WARNING: This will replace all current data with the selected backup. This action cannot be undone. Continue?')) {
+            alert('Restore process would start here in a real application.');
+        }
+    }
+</script>
+</body>
+</html>
+

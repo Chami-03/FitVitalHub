@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FitVital Hub - Patient Records</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        .sidebar { background: #2196F3; color: white; height: 100vh; padding: 20px; }
+        .content { padding: 20px; }
+        .patient-card { cursor: pointer; transition: transform 0.2s; }
+        .patient-card:hover { transform: translateY(-5px); }
+        .health-metrics { background-color: #f8f9fa; border-radius: 10px; padding: 15px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+<div class="d-flex">
+    <div class="sidebar col-3">
+        <h4>FitVital Hub</h4>
+        <ul class="list-unstyled">
+            <li><a href="/doctor-dashboard.html" class="text-white">Dashboard</a></li>
+            <li><a href="/patients.html" class="text-white">Patient Records</a></li>
+            <li><a href="/Scheduling.html" class="text-white">Manage Appointments</a></li>
+            <li><a href="/reports.html" class="text-white">Create Reports</a></li>
+            <li><a href="/login.html" class="text-white">Logout</a></li>
+        </ul>
+    </div>
+    <div class="content col-9">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Patient Records</h2>
+            <div>
+                <button class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#addPatientModal">
+                    <i class="bi bi-person-plus"></i> Add Patient
+                </button>
+                <button class="btn btn-outline-primary" onclick="toggleView()">
+                    <i id="viewIcon" class="bi bi-grid"></i> <span id="viewText">Grid View</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Search and filter options -->
+        <div class="row mb-3">
+            <div class="col-md-8">
+                <input type="text" class="form-control" id="patientSearch" placeholder="Search by name, ID or condition">
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-outline-primary w-100" onclick="searchPatients()">
+                    <i class="bi bi-search"></i> Search
+                </button>
+            </div>
+        </div>
+
+        <!-- Patient List View (default) -->
+        <div id="listView">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                            <th>Last Visit</th>
+                            <th>Primary Condition</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patientTableBody">
+                        <!-- Will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Patient Grid View (toggle) -->
+        <div id="gridView" class="row g-4" style="display: none;">
+            <!-- Will be populated by JavaScript -->
+        </div>
+
+        <!-- Patient Details Section (shown when a patient is selected) -->
+        <div id="patientDetails" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <button class="btn btn-outline-secondary" onclick="backToList()">
+                    <i class="bi bi-arrow-left"></i> Back to List
+                </button>
+                <div>
+                    <button class="btn btn-outline-primary me-2" onclick="editPatient()">
+                        <i class="bi bi-pencil"></i> Edit
+                    </button>
+                    <button class="btn btn-outline-danger" onclick="confirmDeletePatient()">
+                        <i class="bi bi-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center">
+                            <img id="patientImage" src="https://via.placeholder.com/150" class="rounded-circle mb-3" alt="Patient Photo" width="150" height="150">
+                            <h4 id="patientName">Patient Name</h4>
+                            <p id="patientBasicInfo">Age, Gender</p>
+                        </div>
+                        <div class="col-md-9">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <p><strong>Patient ID:</strong> <span id="patientId"></span></p>
+                                    <p><strong>Date of Birth:</strong> <span id="patientDob"></span></p>
+                                    <p><strong>Contact:</strong> <span id="patientContact"></span></p>
+                                    <p><strong>Emergency Contact:</strong> <span id="patientEmergencyContact"></span></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Blood Type:</strong> <span id="patientBloodType"></span></p>
+                                    <p><strong>Allergies:</strong> <span id="patientAllergies"></span></p>
+                                    <p><strong>Primary Condition:</strong> <span id="patientCondition"></span></p>
+                                    <p><strong>Last Visit:</strong> <span id="patientLastVisit"></span></p>
+                                </div>
+                            </div>
+
+                            <div class="health-metrics">
+                                <h5>Health Metrics</h5>
+                                <div class="row">
+                                    <div class="col-md-3 text-center">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <h6>Weight</h6>
+                                                <h4 id="patientWeight">70 kg</h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 text-center">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <h6>Height</h6>
+                                                <h4 id="patientHeight">175 cm</h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 text-center">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <h6>BMI</h6>
+                                                <h4 id="patientBMI">22.9</h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 text-center">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <h6>Blood Pressure</h6>
+                                                <h4 id="patientBP">120/80</h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patient History Tabs -->
+            <ul class="nav nav-tabs mt-4" id="patientHistoryTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="appointments-tab" data-bs-toggle="tab" data-bs-target="#appointments" type="button" role="tab">Appointments</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="medical-history-tab" data-bs-toggle="tab" data-bs-target="#medical-history" type="button" role="tab">Medical History</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="medications-tab" data-bs-toggle="tab" data-bs-target="#medications" type="button" role="tab">Medications</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="diet-plans-tab" data-bs-toggle="tab" data-bs-target="#diet-plans" type="button" role="tab">Diet Plans</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="reports-tab" data-bs-toggle="tab" data-bs-target="#reports" type="button" role="tab">Reports</button>
+                </li>
+            </ul>
+            <div class="tab-content p-3 border border-top-0 rounded-bottom" id="patientHistoryTabsContent">
+                <div class="tab-pane fade show active" id="appointments" role="tabpanel">
+                    <div class="d-flex justify-content-between mb-3">
+                        <h5>Appointment History</h5>
+                        <button class="btn btn-sm btn-primary">Schedule New Appointment</button>
+                    </div>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Doctor</th>
+                                <th>Purpose</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointmentsTableBody">
+                            <!-- Will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="tab-pane fade" id="medical-history" role="tabpanel">
+                    <div class="d-flex justify-content-between mb-3">
+                        <h5>Medical History</h5>
+                        <button class="btn btn-sm btn-primary">Add Medical Record</button>
+                    </div>
+                    <div id="medicalHistoryContent">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="medications" role="tabpanel">
+                    <div class="d-flex justify-content-between mb-3">
+                        <h5>Current Medications</h5>
+                        <button class="btn btn-sm btn-primary">Prescribe Medication</button>
+                    </div>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Medication</th>
+                                <th>Dosage</th>
+                                <th>Frequency</th>
+                                <th>Started</th>
+                                <th>End Date</th>
+                                <th>Prescribed By</th>
+                            </tr>
+                        </thead>
+                        <tbody id="medicationsTableBody">
+                            <!-- Will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="tab-pane fade" id="diet-plans" role="tabpanel">
+                    <div class="d-flex justify-content-between mb-3">
+                        <h5>Diet Plans</h5>
+                        <button class="btn btn-sm btn-primary">Create Diet Plan</button>
+                    </div>
+                    <div id="dietPlansContent">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="reports" role="tabpanel">
+                    <div class="d-flex justify-content-between mb-3">
+                        <h5>Medical Reports</h5>
+                        <button class="btn btn-sm btn-primary">Upload Report</button>
+                    </div>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Report Type</th>
+                                <th>Doctor</th>
+                                <th>Notes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportsTableBody">
+                            <!-- Will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Patient Modal -->
+<div class="modal fade" id="addPatientModal" tabindex="-1" aria-labelledby="addPatientModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addPatientModalLabel">Add New Patient</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addPatientForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="newFullName" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="newFullName" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="newEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="newEmail" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="newDob" class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" id="newDob" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="newGender" class="form-label">Gender</label>
+                            <select class="form-control" id="newGender" required>
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="newBloodType" class="form-label">Blood Type</label>
+                            <select class="form-control" id="newBloodType">
+                                <option value="">Select Blood Type</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="newPhone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="newPhone" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="newEmergencyContact" class="form-label">Emergency Contact</label>
+                            <input type="tel" class="form-control" id="newEmergencyContact">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="newAddress" class="form-label">Address</label>
+                        <textarea class="form-control" id="newAddress" rows="2"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="newAllergies" class="form-label">Allergies</label>
+                            <input type="text" class="form-control" id="newAllergies" placeholder="Separate with commas">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="newCondition" class="form-label">Primary Condition</label>
+                            <input type="text" class="form-control" id="newCondition">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="newWeight" class="form-label">Weight (kg)</label>
+                            <input type="number" step="0.1" class="form-control" id="newWeight">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="newHeight" class="form-label">Height (cm)</label>
+                            <input type="number" class="form-control" id="newHeight">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="newBP" class="form-label">Blood Pressure</label>
+                            <input type="text" class="form-control" id="newBP" placeholder="e.g., 120/80">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="addPatient()">Add Patient</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Patient Modal -->
+<div class="modal fade" id="editPatientModal" tabindex="-1" aria-labelledby="editPatientModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editPatientModalLabel">Edit Patient</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Similar form as add patient, but with id="edit..." fields -->
+                <form id="editPatientForm">
+                    <input type="hidden" id="editPatientId">
+                    <!-- Same fields as Add Patient form but with edit prefix -->
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="savePatientChanges()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deletePatientModal" tabindex="-1" aria-labelledby="deletePatientModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deletePatientModalLabel">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this patient record? This action cannot be undone.</p>
+                <p><strong>Patient:</strong> <span id="deletePatientName"></span></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="deletePatient()">Delete Patient Record</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let currentPatient = null;
+    let allPatients = [];
+
+    // Function to fetch all patients from the database
+    function fetchPatients() {
+        // Show loading indicator
+        document.getElementById('patientTableBody').innerHTML = '<tr><td colspan="7" class="text-center">Loading patient data...</td></tr>';
+
+        fetch('/api/patients')
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                }
+                throw new Error('Failed to load patient data');
+            })
+            .then(patients => {
+                allPatients = patients;
+                displayPatients(patients);
+            })
+            .catch(error => {
+                console.error('Error loading patients:', error);
+                document.getElementById('patientTableBody').innerHTML =
+                    '<tr><td colspan="7" class="text-center text-danger">Error loading patient data. Please try again.</td></tr>';
+            });
+    }
+
+    // Function to display patients in the list/table view
+    function displayPatients(patientList) {
+        const tableBody = document.getElementById('patientTableBody');
+        tableBody.innerHTML = '';
+
+        const gridView = document.getElementById('gridView');
+        gridView.innerHTML = '';
+
+        if (patientList.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="7" class="text-center">No patients found</td></tr>';
+            return;
+        }
+
+        // Add each patient to the table
+        patientList.forEach(patient => {
+            // List view (table)
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${patient.id}</td>
+                <td>${patient.name || patient.fullName}</td>
+                <td>${patient.age}</td>
+                <td>${patient.gender}</td>
+                <td>${patient.lastVisit || 'N/A'}</td>
+                <td>${patient.condition || 'None specified'}</td>
+                <td>
+                    <button class="btn btn-sm btn-primary" onclick="viewPatient(${patient.id})">
+                        <i class="bi bi-eye"></i> View
+                    </button>
+                </td>
+            `;
+            tableBody.appendChild(row);
+
+            // Grid view (cards)
+            const card = document.createElement('div');
+            card.className = 'col-md-4 col-lg-3';
+            card.innerHTML = `
+                <div class="card patient-card" onclick="viewPatient(${patient.id})">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <img src="${patient.profileImageUrl || 'https://via.placeholder.com/100'}" class="rounded-circle" width="80" height="80" alt="${patient.name}">
+                        </div>
+                        <h5 class="card-title mb-1">${patient.name || patient.fullName}</h5>
+                        <p class="text-muted small">${patient.age} years, ${patient.gender}</p>
+                        <p class="card-text small">${patient.condition || 'No condition specified'}</p>
+                    </div>
+                </div>
+            `;
+            gridView.appendChild(card);
+        });
+    }
+
+    // Function to view a specific patient's details
+    function viewPatient(patientId) {
+        // Hide list views and show details view
+        document.getElementById('listView').style.display = 'none';
+        document.getElementById('gridView').style.display = 'none';
+        document.getElementById('patientDetails').style.display = 'block';
+
+        // Show loading indicator
+        document.getElementById('patientName').textContent = 'Loading...';
+
+        // Fetch detailed patient information from the server
+        fetch(`/api/patients/${patientId}`)
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                }
+                throw new Error('Failed to load patient details');
+            })
+            .then(patient => {
+                currentPatient = patient;
+                populatePatientDetails(patient);
+
+                // Initialize tabs and fetch data for each tab
+                initializePatientTabs(patient.id);
+
+                // Fetch data for the active tab (appointments by default)
+                fetchPatientAppointments(patient.id);
+            })
+            .catch(error => {
+                console.error('Error loading patient details:', error);
+                document.getElementById('patientName').textContent = 'Error loading patient';
+                document.getElementById('patientBasicInfo').textContent = 'Could not retrieve patient information';
+            });
+    }
+
+    // Function to initialize patient detail tabs
+    function initializePatientTabs(patientId) {
+        // Initialize Bootstrap tabs
+        const tabElements = document.querySelectorAll('#patientHistoryTabs button[data-bs-toggle="tab"]');
+
+        // Add event listeners to each tab to load data when selected
+        tabElements.forEach(tabElement => {
+            tabElement.addEventListener('shown.bs.tab', function(event) {
+                const targetTab = event.target.getAttribute('data-bs-target').substring(1);
+                switch(targetTab) {
+                    case 'appointments':
+                        fetchPatientAppointments(patientId);
+                        break;
+                    case 'medical-history':
+                        fetchPatientMedicalHistory(patientId);
+                        break;
+                    case 'medications':
+                        fetchPatientMedications(patientId);
+                        break;
+                    case 'diet-plans':
+                        fetchPatientDietPlans(patientId);
+                        break;
+                    case 'reports':
+                        fetchPatientReports(patientId);
+                        break;
+                }
+            });
+        });
+    }
+
+    // Function to fetch patient's medical history
+    function fetchPatientMedicalHistory(patientId) {
+        const historyContainer = document.getElementById('medicalHistoryContent');
+        historyContainer.innerHTML = '<p class="text-center">Loading medical history...</p>';
+
+        fetch(`/api/medical-history/patient/${patientId}`)
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                }
+                throw new Error('Failed to load medical history');
+            })
+            .then(history => {
+                if (history && history.length > 0) {
+                    const historyList = document.createElement('ul');
+                    historyList.className = 'list-group';
+
+                    history.forEach(entry => {
+                        const item = document.createElement('li');
+                        item.className = 'list-group-item';
+
+                        const date = new Date(entry.date).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric'
+                        });
+
+                        item.innerHTML = `
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h6>${entry.condition || 'Medical Entry'}</h6>
+                                <span class="badge bg-secondary">${date}</span>
+                            </div>
+                            <p class="mb-1">${entry.description || 'No description provided'}</p>
+                            <small>Doctor: ${entry.doctorName || 'Not specified'}</small>
+                        `;
+
+                        historyList.appendChild(item);
+                    });
+
+                    historyContainer.innerHTML = '';
+                    historyContainer.appendChild(historyList);
+                } else {
+                    historyContainer.innerHTML = '<p class="text-center">No medical history available.</p>';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading medical history:', error);
+                historyContainer.innerHTML = '<p class="text-center text-danger">Could not load medical history. Please try again.</p>';
+            });
+    }
+
+    // Function to fetch patient's medications
+    function fetchPatientMedications(patientId) {
+        const medicationsTableBody = document.getElementById('medicationsTableBody');
+        medicationsTableBody.innerHTML = '<tr><td colspan="6" class="text-center">Loading medications...</td></tr>';
+
+        fetch(`/api/medications/patient/${patientId}`)
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                }
+                throw new Error('Failed to load medications');
+            })
+            .then(medications => {
+                medicationsTableBody.innerHTML = '';
+
+                if (medications && medications.length > 0) {
+                    medications.forEach(med => {
+                        const row = document.createElement('tr');
+
+                        const startDate = med.startDate ? new Date(med.startDate).toLocaleDateString() : 'N/A';
+                        const endDate = med.endDate ? new Date(med.endDate).toLocaleDateString() : 'Ongoing';
+
+                        row.innerHTML = `
+                            <td>${med.name || 'Not specified'}</td>
+                            <td>${med.dosage || 'Not specified'}</td>
+                            <td>${med.frequency || 'Not specified'}</td>
+                            <td>${startDate}</td>
+                            <td>${endDate}</td>
+                            <td>${med.prescribedBy || 'Not specified'}</td>
+                        `;
+
+                        medicationsTableBody.appendChild(row);
+                    });
+                } else {
+                    medicationsTableBody.innerHTML = '<tr><td colspan="6" class="text-center">No medications found.</td></tr>';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading medications:', error);
+                medicationsTableBody.innerHTML = '<tr><td colspan="6" class="text-center text-danger">Could not load medications. Please try again.</td></tr>';
+            });
+    }
+
+    // Function to fetch patient's diet plans
+    function fetchPatientDietPlans(patientId) {
+        const dietPlansContainer = document.getElementById('dietPlansContent');
+        dietPlansContainer.innerHTML = '<p class="text-center">Loading diet plans...</p>';
+
+        fetch(`/api/diet-plans/patient/${patientId}`)
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                }
+                throw new Error('Failed to load diet plans');
+            })
+            .then(plans => {
+                if (plans && plans.length > 0) {
+                    let plansHTML = '';
+
+                    plans.forEach(plan => {
+                        const startDate = plan.startDate ? new Date(plan.startDate).toLocaleDateString() : 'N/A';
+                        const endDate = plan.endDate ? new Date(plan.endDate).toLocaleDateString() : 'Ongoing';
+
+                        plansHTML += `
+                            <div class="card mb-3">
+                                <div class="card-header d-flex justify-content-between">
+                                    <h5 class="mb-0">${plan.name || 'Diet Plan'}</h5>
+                                    <span class="text-muted">${startDate} - ${endDate}</span>
+                                </div>
+                                <div class="card-body">
+                                    <p class="card-text">${plan.description || 'No description provided'}</p>
+                                    <p><strong>Daily Calories:</strong> ${plan.calorieRange || 'Not specified'}</p>
+                                    <p><strong>Created By:</strong> ${plan.dietitianName || 'Not specified'}</p>
+                                    <button class="btn btn-sm btn-primary">View Details</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    dietPlansContainer.innerHTML = plansHTML;
+                } else {
+                    dietPlansContainer.innerHTML = '<p class="text-center">No diet plans available.</p>';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading diet plans:', error);
+                dietPlansContainer.innerHTML = '<p class="text-center text-danger">Could not load diet plans. Please try again.</p>';
+            });
+    }
+
+    // Function to fetch patient's reports
+    function fetchPatientReports(patientId) {
+        const reportsTableBody = document.getElementById('reportsTableBody');
+        reportsTableBody.innerHTML = '<tr><td colspan="5" class="text-center">Loading reports...</td></tr>';
+
+        fetch(`/api/reports/patient/${patientId}`)
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                }
+                throw new Error('Failed to load reports');
+            })
+            .then(reports => {
+                reportsTableBody.innerHTML = '';
+
+                if (reports && reports.length > 0) {
+                    reports.forEach(report => {
+                        const row = document.createElement('tr');
+
+                        const date = new Date(report.date).toLocaleDateString();
+
+                        row.innerHTML = `
+                            <td>${date}</td>
+                            <td>${report.type || 'Not specified'}</td>
+                            <td>${report.doctorName || 'Not specified'}</td>
+                            <td>${report.notes || 'No notes'}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary me-1">View</button>
+                                <button class="btn btn-sm btn-outline-secondary">Download</button>
+                            </td>
+                        `;
+
+                        reportsTableBody.appendChild(row);
+                    });
+                } else {
+                    reportsTableBody.innerHTML = '<tr><td colspan="5" class="text-center">No reports found.</td></tr>';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading reports:', error);
+                reportsTableBody.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Could not load reports. Please try again.</td></tr>';
+            });
+    }
+
+    // Function to go back to patient list
+    function backToList() {
+        document.getElementById('patientDetails').style.display = 'none';
+
+        // Show the correct view based on current view mode
+        if (document.getElementById('gridView').style.display === 'none') {
+            document.getElementById('listView').style.display = 'block';
+        } else {
+            document.getElementById('gridView').style.display = 'flex';
+        }
+    }
+
+    // Function to toggle between list and grid view
+    function toggleView() {
+        const listView = document.getElementById('listView');
+        const gridView = document.getElementById('gridView');
+        const viewIcon = document.getElementById('viewIcon');
+        const viewText = document.getElementById('viewText');
+
+        if (listView.style.display !== 'none') {
+            listView.style.display = 'none';
+            gridView.style.display = 'flex';
+            viewIcon.className = 'bi bi-list';
+            viewText.textContent = 'List View';
+        } else {
+            listView.style.display = 'block';
+            gridView.style.display = 'none';
+            viewIcon.className = 'bi bi-grid';
+            viewText.textContent = 'Grid View';
+        }
+    }
+
+    // Function to search patients
+    function searchPatients() {
+        const searchQuery = document.getElementById('patientSearch').value.toLowerCase();
+
+        if (!searchQuery) {
+            displayPatients(allPatients);
+            return;
+        }
+
+        const filteredPatients = allPatients.filter(patient => {
+            const fullName = (patient.name || patient.fullName || '').toLowerCase();
+            const id = patient.id.toString();
+            const condition = (patient.condition || '').toLowerCase();
+
+            return fullName.includes(searchQuery) ||
+                   id.includes(searchQuery) ||
+                   condition.includes(searchQuery);
+        });
+
+        displayPatients(filteredPatients);
+    }
+
+    // Function to handle adding a new patient
+    function addPatient() {
+        // Get form data
+        const newPatient = {
+            fullName: document.getElementById('newFullName').value,
+            email: document.getElementById('newEmail').value,
+            dob: document.getElementById('newDob').value,
+            gender: document.getElementById('newGender').value,
+            bloodType: document.getElementById('newBloodType').value,
+            phone: document.getElementById('newPhone').value,
+            emergencyContact: document.getElementById('newEmergencyContact').value,
+            address: document.getElementById('newAddress').value,
+            allergies: document.getElementById('newAllergies').value,
+            condition: document.getElementById('newCondition').value,
+            weight: document.getElementById('newWeight').value,
+            height: document.getElementById('newHeight').value,
+            bp: document.getElementById('newBP').value
+        };
+
+        // Send to server
+        fetch('/api/patients', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(newPatient)
+        })
+        .then(response => {
+            if (response.ok) {
+                return response.json();
+            }
+            throw new Error('Failed to add patient');
+        })
+        .then(data => {
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addPatientModal'));
+            modal.hide();
+
+            // Refresh patient list
+            fetchPatients();
+
+            // Show success message
+            alert('Patient added successfully');
+        })
+        .catch(error => {
+            console.error('Error adding patient:', error);
+            alert('Error adding patient. Please try again.');
+        });
+    }
+
+    // Initialize when the page loads
+    window.onload = function() {
+        fetchPatients();
+    };
+</script>
+</body>
+</html>
