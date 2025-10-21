@@ -1,7 +1,0 @@
-com\fitvitalhub\services\ReportService.class
-com\fitvitalhub\controllers\HealthReportController.class
-com\fitvitalhub\controllers\DoctorAvailabilityController.class
-com\fitvitalhub\controllers\ReportController.class
-com\fitvitalhub\repositories\WorkoutRepository.class
-com\fitvitalhub\services\HealthReportService.class
-com\fitvitalhub\repositories\MealRepository.class
