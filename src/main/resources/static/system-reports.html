@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitVital Hub - System Reports</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #2196F3;
+            --secondary-color: #4CAF50;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #0dcaf0;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-top: 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: var(--primary-color);
+            color: white;
+            padding: 10px 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .nav-link {
+            color: white !important;
+            margin: 0 10px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            transform: translateY(-2px);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: white;
+            transition: width 0.3s;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 20px;
+        }
+
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 20px;
+            border: none;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header {
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: 600;
+        }
+
+        .stats-card {
+            border-radius: 10px;
+            border: none;
+            transition: transform 0.3s, box-shadow 0.3s;
+            overflow: hidden;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .stats-card .card-body {
+            padding: 25px;
+            text-align: center;
+        }
+
+        .stats-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .stats-value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+        }
+
+        .profile-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 10px;
+            border: 2px solid white;
+        }
+
+        .dropdown-menu {
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border: none;
+            padding: 10px;
+        }
+
+        .dropdown-item {
+            border-radius: 5px;
+            padding: 8px 15px;
+            transition: background-color 0.3s;
+        }
+
+        .dropdown-item:hover {
+            background-color: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .report-header {
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .date-filter {
+            max-width: 200px;
+        }
+
+        .report-metric {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .report-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        .report-trend {
+            font-size: 0.9rem;
+        }
+
+        .trend-up {
+            color: var(--secondary-color);
+        }
+
+        .trend-down {
+            color: var(--danger-color);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 20px;
+        }
+
+        .bg-primary-card {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .bg-success-card {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .bg-info-card {
+            background-color: var(--info-color);
+            color: white;
+        }
+
+        .bg-warning-card {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .footer {
+            background-color: var(--dark-color);
+            color: white;
+            text-align: center;
+            padding: 15px 0;
+            margin-top: auto;
+        }
+
+        /* Responsive styling */
+        @media (max-width: 768px) {
+            .stats-value {
+                font-size: 1.5rem;
+            }
+
+            .stats-icon {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar navbar-expand-lg topbar">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-heartbeat me-2"></i>FitVital Hub</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin-dashboard.html"><i class="fas fa-tachometer-alt me-1"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/users.html"><i class="fas fa-users me-1"></i> Manage Users</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin-scheduling.html"><i class="fas fa-calendar-alt me-1"></i> Scheduling</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin-feedback.html"><i class="fas fa-comment-dots me-1"></i> Feedbacks</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/system-reports.html"><i class="fas fa-chart-bar me-1"></i> Reports</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/settings.html"><i class="fas fa-cog me-1"></i> Settings</a>
+                    </li>
+                </ul>
+                <!-- Profile dropdown -->
+                <div class="dropdown user-profile">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <img src="/profile-pictures/8_1760892494308_vector-icon-young-mans-avatar-600nw-2418817965.webp" alt="Profile" class="profile-pic" id="userProfileImage">
+                        <span class="d-none d-md-inline" id="userFullName">Admin User</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                        <li><a class="dropdown-item" href="/my-account.html"><i class="fas fa-user me-2"></i>Edit Profile</a></li>
+                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#changePasswordModal"><i class="fas fa-key me-2"></i>Change Password</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteAccountModal"><i class="fas fa-trash me-2"></i>Delete Account</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/login.html"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container main-content">
+        <div class="row mb-4">
+            <div class="col">
+                <h2 class="mb-3"><i class="fas fa-chart-bar me-2 text-primary"></i>System Reports</h2>
+                <p class="text-muted">View detailed analytics and reports about the FitVital Hub system.</p>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="report-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5>Report Period</h5>
+                        <select class="form-select date-filter" id="reportPeriod">
+                            <option value="today">Today</option>
+                            <option value="week" selected>Last 7 Days</option>
+                            <option value="month">Last 30 Days</option>
+                            <option value="quarter">Last 90 Days</option>
+                            <option value="year">Last 365 Days</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" id="exportReportBtn">
+                        <i class="fas fa-download me-1"></i> Export Report
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Statistics -->
+        <h4 class="mb-3"><i class="fas fa-users me-2 text-primary"></i>User Statistics</h4>
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stats-card bg-primary-card">
+                    <div class="card-body">
+                        <div class="stats-icon"><i class="fas fa-users"></i></div>
+                        <div class="stats-value" id="totalUsers">28</div>
+                        <p class="mb-0">Total Users</p>
+                        <div class="report-trend"><i class="fas fa-arrow-up"></i> <span id="usersGrowth">3.5</span>% from previous period</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card bg-success-card">
+                    <div class="card-body">
+                        <div class="stats-icon"><i class="fas fa-user-injured"></i></div>
+                        <div class="stats-value" id="totalPatients">7</div>
+                        <p class="mb-0">Patients</p>
+                        <div class="report-trend"><i class="fas fa-arrow-up"></i> <span id="patientsGrowth">8.7</span>% from previous period</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card bg-info-card">
+                    <div class="card-body">
+                        <div class="stats-icon"><i class="fas fa-user-md"></i></div>
+                        <div class="stats-value" id="totalDoctors">7</div>
+                        <p class="mb-0">Doctors</p>
+                        <div class="report-trend"><i class="fas fa-arrow-down"></i> <span id="doctorsGrowth">0.5</span>% from previous period</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card bg-warning-card">
+                    <div class="card-body">
+                        <div class="stats-icon"><i class="fas fa-user-tie"></i></div>
+                        <div class="stats-value" id="totalStaff">8</div>
+                        <p class="mb-0">Staff</p>
+                        <div class="report-trend"><i class="fas fa-arrow-up"></i> <span id="staffGrowth">2.2</span>% from previous period</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Growth Chart -->
+        <div class="card mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">User Growth Trend</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="userGrowthChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Appointments & Utilization (Keep the remaining functionality but update the design) -->
+        <h4 class="mb-3"><i class="fas fa-calendar-check me-2 text-primary"></i>Appointment Statistics</h4>
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card report-card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0"><i class="bi bi-calendar-check me-2 text-primary"></i>Appointment Statistics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="text-center mb-3">
+                                    <div class="report-metric">Total Appointments</div>
+                                    <div class="report-value" id="totalAppointments">--</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center mb-3">
+                                    <div class="report-metric">Completion Rate</div>
+                                    <div class="report-value" id="appointmentCompletionRate">--</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="appointmentChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card report-card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0"><i class="bi bi-activity me-2 text-primary"></i>System Utilization</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="text-center mb-3">
+                                    <div class="report-metric">Active Users Today</div>
+                                    <div class="report-value" id="activeUsersToday">--</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center mb-3">
+                                    <div class="report-metric">Peak Usage Time</div>
+                                    <div class="report-value" id="peakUsageTime">--</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="usageChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Maintenance & System Health -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card report-card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0"><i class="bi bi-tools me-2 text-primary"></i>System Maintenance</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <div class="text-center">
+                                    <div class="report-metric">Maintenance Tasks</div>
+                                    <div class="report-value" id="maintenanceTasks">--</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center">
+                                    <div class="report-metric">In Progress</div>
+                                    <div class="report-value" id="maintenanceInProgress">--</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center">
+                                    <div class="report-metric">System Uptime</div>
+                                    <div class="report-value" id="systemUptime">--</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Task</th>
+                                        <th>Status</th>
+                                        <th>Assigned To</th>
+                                        <th>Target Date</th>
+                                        <th>Progress</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="maintenanceTable">
+                                    <tr>
+                                        <td colspan="5" class="text-center">Loading maintenance data...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p class="mb-0">&copy; 2025 FitVital Hub. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Required scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // User growth chart
+            const ctx = document.getElementById('userGrowthChart').getContext('2d');
+            const userGrowthChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Tue, Oct 14', 'Wed, Oct 15', 'Thu, Oct 16', 'Fri, Oct 17', 'Sat, Oct 18', 'Sun, Oct 19', 'Mon, Oct 20'],
+                    datasets: [
+                        {
+                            label: 'Patients',
+                            data: [40, 41, 43, 45, 47, 49, 50],
+                            borderColor: '#2196F3',
+                            backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Doctors',
+                            data: [7, 8, 8, 8, 9, 9, 9],
+                            borderColor: '#0dcaf0',
+                            backgroundColor: 'rgba(13, 202, 240, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Staff',
+                            data: [15, 16, 16, 16, 17, 17, 18],
+                            borderColor: '#ffc107',
+                            backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                borderDash: [2, 4],
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Appointment Statistics Chart
+            const appointmentCtx = document.getElementById('appointmentChart').getContext('2d');
+            const appointmentChart = new Chart(appointmentCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [
+                        {
+                            label: 'Scheduled',
+                            data: [28, 32, 36, 29, 24, 15, 12],
+                            backgroundColor: '#2196F3',
+                            borderWidth: 0
+                        },
+                        {
+                            label: 'Completed',
+                            data: [25, 30, 34, 27, 22, 13, 10],
+                            backgroundColor: '#4CAF50',
+                            borderWidth: 0
+                        },
+                        {
+                            label: 'Canceled',
+                            data: [3, 2, 2, 2, 2, 2, 2],
+                            backgroundColor: '#dc3545',
+                            borderWidth: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            stacked: true
+                        },
+                        x: {
+                            stacked: true
+                        }
+                    }
+                }
+            });
+
+            // System Utilization Chart
+            const usageCtx = document.getElementById('usageChart').getContext('2d');
+            const usageChart = new Chart(usageCtx, {
+                type: 'line',
+                data: {
+                    labels: ['8am', '10am', '12pm', '2pm', '4pm', '6pm', '8pm'],
+                    datasets: [{
+                        label: 'Active Users',
+                        data: [8, 15, 22, 20, 18, 25, 12],
+                        borderColor: '#0dcaf0',
+                        backgroundColor: 'rgba(13, 202, 240, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Populate appointment statistics
+            document.getElementById('totalAppointments').textContent = '176';
+            document.getElementById('appointmentCompletionRate').textContent = '91%';
+
+            // Populate system utilization data
+            document.getElementById('activeUsersToday').textContent = '23';
+            document.getElementById('peakUsageTime').textContent = '6:00 PM';
+
+            // Populate maintenance data
+            document.getElementById('maintenanceTasks').textContent = '5';
+            document.getElementById('maintenanceInProgress').textContent = '2';
+            document.getElementById('systemUptime').textContent = '99.8%';
+
+            // Populate maintenance table
+            const maintenanceData = [
+                {
+                    task: 'Database Optimization',
+                    status: 'Completed',
+                    assignedTo: 'John Smith',
+                    targetDate: 'Oct 18, 2025',
+                    progress: '100%'
+                },
+                {
+                    task: 'Security Patch Update',
+                    status: 'In Progress',
+                    assignedTo: 'Sarah Johnson',
+                    targetDate: 'Oct 21, 2025',
+                    progress: '65%'
+                },
+                {
+                    task: 'Server Backup',
+                    status: 'Completed',
+                    assignedTo: 'Michael Chen',
+                    targetDate: 'Oct 19, 2025',
+                    progress: '100%'
+                },
+                {
+                    task: 'Performance Monitoring',
+                    status: 'In Progress',
+                    assignedTo: 'Emma Wilson',
+                    targetDate: 'Oct 22, 2025',
+                    progress: '40%'
+                },
+                {
+                    task: 'Storage Cleanup',
+                    status: 'Scheduled',
+                    assignedTo: 'James Brown',
+                    targetDate: 'Oct 23, 2025',
+                    progress: '0%'
+                }
+            ];
+
+            const maintenanceTable = document.getElementById('maintenanceTable');
+            maintenanceTable.innerHTML = '';
+
+            maintenanceData.forEach(item => {
+                const row = document.createElement('tr');
+
+                // Set background color based on status
+                if (item.status === 'Completed') {
+                    row.classList.add('table-success');
+                } else if (item.status === 'In Progress') {
+                    row.classList.add('table-warning');
+                }
+
+                // Create task cell
+                const taskCell = document.createElement('td');
+                taskCell.textContent = item.task;
+                row.appendChild(taskCell);
+
+                // Create status cell
+                const statusCell = document.createElement('td');
+                const statusBadge = document.createElement('span');
+                statusBadge.classList.add('badge');
+
+                if (item.status === 'Completed') {
+                    statusBadge.classList.add('bg-success');
+                } else if (item.status === 'In Progress') {
+                    statusBadge.classList.add('bg-warning', 'text-dark');
+                } else {
+                    statusBadge.classList.add('bg-secondary');
+                }
+
+                statusBadge.textContent = item.status;
+                statusCell.appendChild(statusBadge);
+                row.appendChild(statusCell);
+
+                // Create assigned to cell
+                const assignedCell = document.createElement('td');
+                assignedCell.textContent = item.assignedTo;
+                row.appendChild(assignedCell);
+
+                // Create target date cell
+                const dateCell = document.createElement('td');
+                dateCell.textContent = item.targetDate;
+                row.appendChild(dateCell);
+
+                // Create progress cell
+                const progressCell = document.createElement('td');
+                const progressBar = document.createElement('div');
+                progressBar.classList.add('progress');
+                progressBar.style.height = '10px';
+
+                const progressInner = document.createElement('div');
+                progressInner.classList.add('progress-bar');
+
+                if (item.status === 'Completed') {
+                    progressInner.classList.add('bg-success');
+                } else if (item.status === 'In Progress') {
+                    progressInner.classList.add('bg-warning');
+                } else {
+                    progressInner.classList.add('bg-secondary');
+                }
+
+                const progressValue = parseInt(item.progress);
+                progressInner.style.width = item.progress;
+                progressInner.setAttribute('aria-valuenow', progressValue);
+                progressInner.setAttribute('aria-valuemin', '0');
+                progressInner.setAttribute('aria-valuemax', '100');
+
+                progressBar.appendChild(progressInner);
+                progressCell.appendChild(progressBar);
+                progressCell.appendChild(document.createTextNode(' ' + item.progress));
+
+                row.appendChild(progressCell);
+                maintenanceTable.appendChild(row);
+            });
+
+            // Improved Export Report functionality
+            document.getElementById('exportReportBtn').addEventListener('click', function() {
+                const reportPeriod = document.getElementById('reportPeriod').value;
+                const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+                const fileName = `fitvitalhub_system_report_${reportPeriod}_${timestamp}.csv`;
+
+                // Generate CSV content
+                let csvContent = "data:text/csv;charset=utf-8,";
+
+                // Add report header
+                csvContent += "FitVital Hub System Report\r\n";
+                csvContent += "Generated: " + new Date().toLocaleString() + "\r\n";
+                csvContent += "Period: " + document.getElementById('reportPeriod').options[document.getElementById('reportPeriod').selectedIndex].text + "\r\n\r\n";
+
+                // Add user statistics
+                csvContent += "USER STATISTICS\r\n";
+                csvContent += "Total Users," + document.getElementById('totalUsers').textContent + "\r\n";
+                csvContent += "Patients," + document.getElementById('totalPatients').textContent + "\r\n";
+                csvContent += "Doctors," + document.getElementById('totalDoctors').textContent + "\r\n";
+                csvContent += "Staff," + document.getElementById('totalStaff').textContent + "\r\n\r\n";
+
+                // Add appointment statistics
+                csvContent += "APPOINTMENT STATISTICS\r\n";
+                csvContent += "Total Appointments," + document.getElementById('totalAppointments').textContent + "\r\n";
+                csvContent += "Completion Rate," + document.getElementById('appointmentCompletionRate').textContent + "\r\n\r\n";
+
+                // Add system utilization
+                csvContent += "SYSTEM UTILIZATION\r\n";
+                csvContent += "Active Users Today," + document.getElementById('activeUsersToday').textContent + "\r\n";
+                csvContent += "Peak Usage Time," + document.getElementById('peakUsageTime').textContent + "\r\n\r\n";
+
+                // Add maintenance data
+                csvContent += "SYSTEM MAINTENANCE\r\n";
+                csvContent += "Maintenance Tasks," + document.getElementById('maintenanceTasks').textContent + "\r\n";
+                csvContent += "In Progress," + document.getElementById('maintenanceInProgress').textContent + "\r\n";
+                csvContent += "System Uptime," + document.getElementById('systemUptime').textContent + "\r\n\r\n";
+
+                // Add maintenance tasks
+                csvContent += "MAINTENANCE TASKS\r\n";
+                csvContent += "Task,Status,Assigned To,Target Date,Progress\r\n";
+
+                maintenanceData.forEach(item => {
+                    csvContent += [
+                        item.task,
+                        item.status,
+                        item.assignedTo,
+                        item.targetDate,
+                        item.progress
+                    ].join(',') + "\r\n";
+                });
+
+                // Create download link
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", fileName);
+                document.body.appendChild(link);
+
+                // Trigger download
+                link.click();
+                document.body.removeChild(link);
+
+                // Show success message
+                alert('Report successfully exported as ' + fileName);
+            });
+
+            // Period change handling
+            document.getElementById('reportPeriod').addEventListener('change', function() {
+                const selectedPeriod = this.options[this.selectedIndex].text;
+                console.log('Period changed to: ' + selectedPeriod);
+                // In a real application, this would reload the data for the selected period
+                // For this demo, we'll just reload the page to simulate a refresh
+                alert('Loading data for period: ' + selectedPeriod);
+                // Normally we would make an AJAX call here
+            });
+        });
+    </script>
+</body>
+</html>

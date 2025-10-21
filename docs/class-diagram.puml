@@ -1,0 +1,321 @@
+@startuml
+' FitVitalHub - Class Diagram (Entities + Key Dependencies)
+skinparam classAttributeIconSize 0
+skinparam packageStyle rect
+skinparam shadowing false
+skinparam defaultTextAlignment left
+
+' ========= Packages =========
+package "com.fitvitalhub.entities" as entities {
+  class User {
+    +id: Long
+    +email: String
+    +password: String
+    +role: Role
+    +fullName: String
+    +specialization: String
+    +createdAt: LocalDateTime
+    +updatedAt: LocalDateTime
+    +verificationToken: String
+    +isVerified: Boolean
+    +isActive: Boolean
+  }
+  enum Role {
+    DOCTOR
+    PATIENT
+    ADMIN
+    STAFF
+    DIETITIAN
+  }
+
+  class Appointment {
+    +id: Long
+    +appointmentDate: LocalDateTime
+    +status: String
+    +appointmentType: String
+    +notes: String
+    +assignmentNotes: String
+    +reminderSent: boolean
+    +isDeleted: boolean
+    +hasConflict: boolean
+    +conflictDescription: String
+    +conflictStatus: String
+    +conflictResolution: String
+    +createdAt: LocalDateTime
+    +updatedAt: LocalDateTime
+  }
+
+  class DietPlan {
+    +id: Long
+    +planDetails: String
+    +assignedDate: LocalDate
+    +feedback: String
+    +version: int
+    +status: String
+    +createdAt: LocalDateTime
+    +updatedAt: LocalDateTime
+  }
+
+  class HealthReport {
+    +id: Long
+    +reportType: String
+    +filePath: String
+    +uploadDate: LocalDateTime
+    +visitDate: LocalDate
+    +status: String
+    +updatedAt: LocalDateTime
+  }
+
+  class Feedback {
+    +id: Long
+    +rating: Integer
+    +comments: String
+    +reportType: String
+    +submittedDate: LocalDateTime
+  }
+
+  class ProgressLog {
+    +id: Long
+    +logDate: LocalDate
+    +weight: BigDecimal
+    +notes: String
+    +isDeleted: boolean
+    +createdAt: LocalDateTime
+    +updatedAt: LocalDateTime
+  }
+
+  class PatientDetails {
+    +id: Long
+    +userId: Long
+    +age: Integer
+    +bmi: Double
+    +weight: Double
+    +height: Double
+    +medicalConditions: String
+    +createdAt: LocalDateTime
+    +updatedAt: LocalDateTime
+  }
+
+  class DoctorAvailability {
+    +id: Long
+    +type: String
+    +dayOfWeek: String
+    +startDate: LocalDate
+    +endDate: LocalDate
+    +startTime: LocalTime
+    +endTime: LocalTime
+    +notes: String
+    +isAvailable: Boolean
+    +createdAt: LocalDateTime
+    +updatedAt: LocalDateTime
+  }
+
+  class GuideAvailability {
+    +id: Long
+    +type: String
+    +dayOfWeek: String
+    +startDate: LocalDate
+    +endDate: LocalDate
+    +startTime: LocalTime
+    +endTime: LocalTime
+    +notes: String
+    +isAvailable: boolean
+    +reminderStatus: String
+    +isDeleted: boolean
+    +createdAt: LocalDateTime
+    +updatedAt: LocalDateTime
+  }
+
+  class DefaultTimeSlot {
+    +id: Long
+    +startTime: LocalTime
+    +endTime: LocalTime
+    +isActive: boolean
+    +weekday: int
+  }
+
+  class Exercise {
+    +id: Long
+    +name: String
+    +description: String
+  }
+
+  class Workout {
+    +id: Long
+    +patientId: Long
+    +workoutDate: LocalDate
+    +details: String
+  }
+
+  class WorkoutExercise {
+    +workoutId: Long
+    +exerciseId: Long
+    +sets: int
+    +reps: int
+  }
+
+  class Meal {
+    +id: Long
+    +dietPlanId: Long
+    +mealType: MealType
+    +description: String
+  }
+  enum MealType { BREAKFAST LUNCH DINNER SNACK }
+}
+
+' ========= Entity Relationships =========
+Role <.. User : uses
+MealType <.. Meal : uses
+
+' Appointment relations
+entities.Appointment "0..*" --> "1" entities.User : patient
+entities.Appointment "0..*" --> "1" entities.User : doctor
+entities.Appointment "0..*" --> "0..1" entities.User : assignedStaff
+entities.Appointment "0..*" --> "0..1" entities.Appointment : rescheduledFrom
+
+' Diet plan relations
+entities.DietPlan "0..*" --> "1" entities.User : dietitian
+entities.DietPlan "0..*" --> "1" entities.User : patient
+
+' Health report relations
+entities.HealthReport "0..*" --> "1" entities.User : doctor
+entities.HealthReport "0..*" --> "1" entities.User : patient
+entities.HealthReport "0..*" --> "1" entities.Appointment : appointment
+
+' Feedback relations
+entities.Feedback "0..*" --> "1" entities.User : user
+entities.Feedback "0..*" --> "0..1" entities.User : doctor
+
+' Progress log relations
+entities.ProgressLog "0..*" --> "1" entities.User : patient
+
+' Patient details 1-1 user
+entities.PatientDetails "1" -- "1" entities.User : user
+
+' Availability
+entities.DoctorAvailability "0..*" --> "1" entities.User : doctor
+entities.GuideAvailability  "0..*" --> "1" entities.User : guide
+entities.GuideAvailability  "0..*" --> "0..1" entities.User : professional
+
+' Workout/Exercise mapping (via IDs)
+entities.WorkoutExercise ..> entities.Workout : workoutId
+entities.WorkoutExercise ..> entities.Exercise : exerciseId
+
+' Workout belongs to User (via patientId)
+entities.Workout ..> entities.User : patientId
+
+' Meal belongs to DietPlan (via dietPlanId)
+entities.Meal ..> entities.DietPlan : dietPlanId
+
+' DefaultTimeSlot currently independent (used for scheduling defaults)
+
+
+' ========= Layered view (Controllers -> Services -> Repositories) =========
+newpage
+skinparam packageStyle rect
+
+package "com.fitvitalhub.controllers" as controllers {
+  class AppointmentController <<Controller>>
+  class UserController <<Controller>>
+  class DietPlanController <<Controller>>
+  class DoctorAvailabilityController <<Controller>>
+  class GuideAvailabilityController <<Controller>>
+  class FeedbackController <<Controller>>
+  class ProgressLogController <<Controller>>
+  class ReportController <<Controller>>
+  class SchedulingController <<Controller>>
+  class DashboardController <<Controller>>
+  class HomeController <<Controller>>
+  class PatientController <<Controller>>
+  class DoctorController <<Controller>>
+  class DefaultTimeSlotController <<Controller>>
+  class HealthReportController <<Controller>>
+  class CustomErrorController <<Controller>>
+}
+
+package "com.fitvitalhub.services" as services {
+  class AppointmentService <<Service>>
+  class UserService <<Service>>
+  class DietPlanService <<Service>>
+  class DoctorAvailabilityService <<Service>>
+  class GuideAvailabilityService <<Service>>
+  class FeedbackService <<Service>>
+  class ProgressLogService <<Service>>
+  class ReportService <<Service>>
+  class SchedulingService <<Service>>
+  class DefaultTimeSlotService <<Service>>
+  class HealthReportService <<Service>>
+  class EmailService <<Service>>
+  class PatientDetailsService <<Service>>
+}
+
+package "com.fitvitalhub.repositories" as repos {
+  interface AppointmentRepository <<Repository>>
+  interface UserRepository <<Repository>>
+  interface DietPlanRepository <<Repository>>
+  interface DoctorAvailabilityRepository <<Repository>>
+  interface GuideAvailabilityRepository <<Repository>>
+  interface FeedbackRepository <<Repository>>
+  interface ProgressLogRepository <<Repository>>
+  interface HealthReportRepository <<Repository>>
+  interface DefaultTimeSlotRepository <<Repository>>
+  interface WorkoutRepository <<Repository>>
+  interface ExerciseRepository <<Repository>>
+  interface WorkoutExerciseRepository <<Repository>>
+  interface MealRepository <<Repository>>
+  interface PatientDetailsRepository <<Repository>>
+}
+
+' Known specific dependencies from inspected code
+controllers.AppointmentController ..> services.AppointmentService
+controllers.AppointmentController ..> services.UserService
+controllers.UserController ..> services.UserService
+
+services.AppointmentService ..> repos.AppointmentRepository
+services.AppointmentService ..> repos.UserRepository
+services.AppointmentService ..> repos.GuideAvailabilityRepository
+services.AppointmentService ..> services.EmailService
+
+services.UserService ..> repos.UserRepository
+services.UserService ..> services.EmailService
+
+' Conventional service-to-repo dependencies (by feature)
+services.DietPlanService ..> repos.DietPlanRepository
+services.DoctorAvailabilityService ..> repos.DoctorAvailabilityRepository
+services.GuideAvailabilityService ..> repos.GuideAvailabilityRepository
+services.FeedbackService ..> repos.FeedbackRepository
+services.ProgressLogService ..> repos.ProgressLogRepository
+services.HealthReportService ..> repos.HealthReportRepository
+services.DefaultTimeSlotService ..> repos.DefaultTimeSlotRepository
+services.SchedulingService ..> repos.AppointmentRepository
+services.SchedulingService ..> repos.DoctorAvailabilityRepository
+
+' Conventional controller-to-service dependencies (by name)
+controllers.DietPlanController ..> services.DietPlanService
+controllers.DoctorAvailabilityController ..> services.DoctorAvailabilityService
+controllers.GuideAvailabilityController ..> services.GuideAvailabilityService
+controllers.FeedbackController ..> services.FeedbackService
+controllers.ProgressLogController ..> services.ProgressLogService
+controllers.ReportController ..> services.ReportService
+controllers.SchedulingController ..> services.SchedulingService
+controllers.DefaultTimeSlotController ..> services.DefaultTimeSlotService
+controllers.HealthReportController ..> services.HealthReportService
+
+' Repositories touching entities (generic mapping)
+repos.AppointmentRepository ..> entities.Appointment
+repos.UserRepository ..> entities.User
+repos.DietPlanRepository ..> entities.DietPlan
+repos.DoctorAvailabilityRepository ..> entities.DoctorAvailability
+repos.GuideAvailabilityRepository ..> entities.GuideAvailability
+repos.FeedbackRepository ..> entities.Feedback
+repos.ProgressLogRepository ..> entities.ProgressLog
+repos.HealthReportRepository ..> entities.HealthReport
+repos.DefaultTimeSlotRepository ..> entities.DefaultTimeSlot
+repos.WorkoutRepository ..> entities.Workout
+repos.ExerciseRepository ..> entities.Exercise
+repos.WorkoutExerciseRepository ..> entities.WorkoutExercise
+repos.MealRepository ..> entities.Meal
+repos.PatientDetailsRepository ..> entities.PatientDetails
+
+@enduml
+

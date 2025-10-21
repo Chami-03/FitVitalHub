@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitVital Hub - Diet Plan Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2196F3;
+            --secondary-color: #4CAF50;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-top: 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: var(--primary-color);
+            color: white;
+            padding: 10px 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .nav-link {
+            color: white !important;
+            margin: 0 10px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            transform: translateY(-2px);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: white;
+            transition: width 0.3s;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 20px;
+        }
+
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 20px;
+            border: none;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: 600;
+        }
+
+        .plan-header {
+            background: linear-gradient(135deg, var(--primary-color), #64b5f6);
+            color: white;
+            padding: 15px;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .badge-diet {
+            background-color: var(--secondary-color);
+            color: white;
+            font-weight: normal;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+
+        .badge-pending {
+            background-color: var(--warning-color);
+            color: #212529;
+            font-weight: normal;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+
+        .badge-completed {
+            background-color: #6c757d;
+            color: white;
+            font-weight: normal;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+
+        .meal-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .loading-spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: var(--primary-color);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .nav-tabs {
+            border-bottom: 2px solid var(--light-color);
+            margin-bottom: 20px;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            color: var(--dark-color) !important;
+            margin-bottom: -2px;
+            font-weight: 500;
+        }
+
+        .nav-tabs .nav-link.active {
+            border-bottom: 2px solid var(--primary-color);
+            color: var(--primary-color) !important;
+            background: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: #1976D2;
+            border-color: #1976D2;
+        }
+
+        .btn-outline-primary {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-outline-danger {
+            color: var(--danger-color);
+            border-color: var(--danger-color);
+        }
+
+        .btn-outline-danger:hover {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .filters {
+            background-color: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .plan-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .footer {
+            background-color: var(--dark-color);
+            color: white;
+            text-align: center;
+            padding: 15px 0;
+            margin-top: auto;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+        }
+
+        .profile-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 10px;
+            border: 2px solid white;
+        }
+
+        .meals-summary {
+            background-color: var(--light-color);
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        #planDetails {
+            padding: 20px;
+            border-radius: 10px;
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar navbar-expand-lg topbar">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-heartbeat me-2"></i>FitVital Hub</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dietitian-dashboard.html"><i class="fas fa-home me-1"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/diet-management.html"><i class="fas fa-apple-alt me-1"></i> Manage Diet Plans</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/patients.html"><i class="fas fa-users me-1"></i> View Patients</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/reports.html"><i class="fas fa-chart-line me-1"></i> Nutrition Reports</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Scheduling.html"><i class="fas fa-calendar-alt me-1"></i> Appointments</a>
+                    </li>
+                </ul>
+                <div class="user-profile dropdown">
+                    <img src="/profile-pictures/default-profile.jpg" alt="Profile" class="profile-pic">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Dietitian
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/my-account.html"><i class="fas fa-user-cog me-2"></i>My Account</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/login.html"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-apple-alt me-2"></i>Diet Plan Management</h2>
+            <div>
+                <span class="text-muted">Today: </span>
+                <span class="fw-bold">October 20, 2025</span>
+            </div>
+        </div>
+
+        <ul class="nav nav-tabs" id="dietPlanTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="plans-tab" data-bs-toggle="tab" data-bs-target="#plans" type="button" role="tab">
+                    <i class="fas fa-list me-1"></i> All Diet Plans
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="create-tab" data-bs-toggle="tab" data-bs-target="#create" type="button" role="tab">
+                    <i class="fas fa-plus me-1"></i> Create New Plan
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="templates-tab" data-bs-toggle="tab" data-bs-target="#templates" type="button" role="tab">
+                    <i class="fas fa-copy me-1"></i> Plan Templates
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="dietPlanTabsContent">
+            <!-- All Diet Plans Tab -->
+            <div class="tab-pane fade show active" id="plans" role="tabpanel">
+                <div class="filters row">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            <input type="text" class="form-control" id="planSearchInput" placeholder="Search by patient name or plan name">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="statusFilter">
+                            <option value="">All Statuses</option>
+                            <option value="active">Active</option>
+                            <option value="pending">Pending Review</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="sortBy">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="patientAZ">Patient Name (A-Z)</option>
+                            <option value="patientZA">Patient Name (Z-A)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-primary w-100" id="applyFilters">
+                            <i class="fas fa-filter me-1"></i> Filter
+                        </button>
+                    </div>
+                </div>
+
+                <div id="plansContainer">
+                    <div class="text-center py-5" id="loadingPlans">
+                        <div class="loading-spinner mx-auto mb-3"></div>
+                        <p>Loading diet plans...</p>
+                    </div>
+                    <div id="dietPlansList"></div>
+                </div>
+
+                <div id="planDetails" style="display: none;"></div>
+            </div>
+
+            <!-- Create New Diet Plan Tab -->
+            <div class="tab-pane fade" id="create" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Create New Diet Plan</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="newDietPlanForm">
+                            <div class="mb-3">
+                                <label for="patientSelect" class="form-label">Select Patient</label>
+                                <select class="form-select" id="patientSelect" required>
+                                    <option value="">Select a patient</option>
+                                    <!-- Will be populated dynamically -->
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="planName" class="form-label">Plan Name</label>
+                                <input type="text" class="form-control" id="planName" placeholder="e.g., Weight Loss Program, Diabetes Management Plan" required>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="startDate" class="form-label">Start Date</label>
+                                    <input type="date" class="form-control" id="startDate" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="endDate" class="form-label">End Date</label>
+                                    <input type="date" class="form-control" id="endDate">
+                                    <div class="form-text">Leave empty for ongoing plans</div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="planDescription" class="form-label">Plan Description</label>
+                                <textarea class="form-control" id="planDescription" rows="3" placeholder="Describe the purpose and goals of this diet plan"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="calorieTarget" class="form-label">Daily Calorie Target</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="calorieTarget" placeholder="e.g., 2000">
+                                    <span class="input-group-text">calories</span>
+                                </div>
+                            </div>
+
+                            <div class="card mb-4">
+                                <div class="card-header bg-light text-dark">
+                                    <h6 class="mb-0"><i class="fas fa-utensils me-2"></i>Meal Schedule</h6>
+                                </div>
+                                <div class="card-body" id="mealContainer">
+                                    <div class="meal-item mb-3 p-3 border rounded">
+                                        <div class="row">
+                                            <div class="col-md-3">
+                                                <label class="form-label">Meal Type</label>
+                                                <select class="form-select meal-type">
+                                                    <option value="BREAKFAST">Breakfast</option>
+                                                    <option value="LUNCH">Lunch</option>
+                                                    <option value="DINNER">Dinner</option>
+                                                    <option value="SNACK">Snack</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label">Description</label>
+                                                <input type="text" class="form-control meal-description" placeholder="e.g., Oatmeal with fruits">
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label">Calories</label>
+                                                <input type="number" class="form-control meal-calories" placeholder="e.g., 350">
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label">Recommended Time</label>
+                                                <input type="time" class="form-control meal-time">
+                                            </div>
+                                        </div>
+                                        <div class="row mt-2">
+                                            <div class="col-md-12">
+                                                <label class="form-label">Instructions</label>
+                                                <textarea class="form-control meal-instructions" rows="2" placeholder="Preparation instructions or notes"></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <button type="button" class="btn btn-outline-primary" id="addMealBtn">
+                                        <i class="fas fa-plus-circle me-2"></i>Add Another Meal
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Dietary Restrictions</label>
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="glutenFree">
+                                            <label class="form-check-label" for="glutenFree">Gluten Free</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="dairyFree">
+                                            <label class="form-check-label" for="dairyFree">Dairy Free</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="vegetarian">
+                                            <label class="form-check-label" for="vegetarian">Vegetarian</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="vegan">
+                                            <label class="form-check-label" for="vegan">Vegan</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="additionalNotes" class="form-label">Additional Notes</label>
+                                <textarea class="form-control" id="additionalNotes" rows="3" placeholder="Any other information or special instructions"></textarea>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <button type="button" class="btn btn-outline-secondary" id="saveDraftBtn">
+                                    <i class="fas fa-save me-1"></i> Save as Draft
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-check-circle me-1"></i> Create and Assign Diet Plan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Plan Templates Tab -->
+            <div class="tab-pane fade" id="templates" role="tabpanel">
+                <div class="d-flex justify-content-between mb-3">
+                    <h5><i class="fas fa-copy me-2"></i>Diet Plan Templates</h5>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newTemplateModal">
+                        <i class="fas fa-plus-circle me-2"></i>Create New Template
+                    </button>
+                </div>
+
+                <div class="row" id="templatesContainer">
+                    <!-- Template cards will be added here -->
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-header">
+                                <h5 class="mb-0">Weight Loss Plan</h5>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>Calorie Range:</strong> 1500-1800 kcal</p>
+                                <p><strong>Description:</strong> A balanced plan focused on portion control and increased protein intake to support weight loss goals.</p>
+                                <p class="mb-0"><strong>Features:</strong></p>
+                                <ul>
+                                    <li>Reduced carbohydrate intake</li>
+                                    <li>High protein meals</li>
+                                    <li>Snack alternatives</li>
+                                </ul>
+                            </div>
+                            <div class="card-footer d-flex justify-content-between">
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-edit me-1"></i> Edit
+                                </button>
+                                <button class="btn btn-sm btn-primary">
+                                    <i class="fas fa-check-circle me-1"></i> Use Template
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-header bg-success">
+                                <h5 class="mb-0">Diabetes Management</h5>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>Calorie Range:</strong> 1800-2200 kcal</p>
+                                <p><strong>Description:</strong> A carefully structured plan designed to maintain stable blood glucose levels throughout the day.</p>
+                                <p class="mb-0"><strong>Features:</strong></p>
+                                <ul>
+                                    <li>Low glycemic index foods</li>
+                                    <li>Consistent carbohydrate distribution</li>
+                                    <li>Regular meal timing</li>
+                                </ul>
+                            </div>
+                            <div class="card-footer d-flex justify-content-between">
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-edit me-1"></i> Edit
+                                </button>
+                                <button class="btn btn-sm btn-primary">
+                                    <i class="fas fa-check-circle me-1"></i> Use Template
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-header" style="background-color: #17a2b8; color: white;">
+                                <h5 class="mb-0">High Protein Plan</h5>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>Calorie Range:</strong> 2000-2500 kcal</p>
+                                <p><strong>Description:</strong> Designed for muscle building and recovery, with emphasis on protein intake and nutrient timing.</p>
+                                <p class="mb-0"><strong>Features:</strong></p>
+                                <ul>
+                                    <li>High protein meals (30% of calories)</li>
+                                    <li>Pre and post workout nutrition</li>
+                                    <li>Balanced macronutrients</li>
+                                </ul>
+                            </div>
+                            <div class="card-footer d-flex justify-content-between">
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-edit me-1"></i> Edit
+                                </button>
+                                <button class="btn btn-sm btn-primary">
+                                    <i class="fas fa-check-circle me-1"></i> Use Template
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Template Modal -->
+    <div class="modal fade" id="newTemplateModal" tabindex="-1" aria-labelledby="newTemplateModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="newTemplateModalLabel">
+                        <i class="fas fa-plus-circle me-2"></i>Create Diet Plan Template
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="newTemplateForm">
+                        <div class="mb-3">
+                            <label for="templateName" class="form-label">Template Name</label>
+                            <input type="text" class="form-control" id="templateName" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="templateDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="templateDescription" rows="3"></textarea>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="calorieMin" class="form-label">Min Calories</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="calorieMin" placeholder="e.g., 1500">
+                                    <span class="input-group-text">kcal</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="calorieMax" class="form-label">Max Calories</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="calorieMax" placeholder="e.g., 2000">
+                                    <span class="input-group-text">kcal</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Features (Add key features of this plan)</label>
+                            <div class="input-group mb-2">
+                                <input type="text" class="form-control" id="featureInput" placeholder="Add a feature">
+                                <button class="btn btn-outline-secondary" type="button" id="addFeatureBtn">
+                                    <i class="fas fa-plus"></i> Add
+                                </button>
+                            </div>
+                            <div id="featuresList" class="border rounded p-2" style="min-height: 100px;">
+                                <!-- Features will be added here -->
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Default Meals</label>
+                            <div id="templateMealsContainer">
+                                <!-- Template meals will be added here -->
+                                <div class="meal-template p-2 border rounded mb-2">
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <select class="form-select">
+                                                <option value="BREAKFAST">Breakfast</option>
+                                                <option value="LUNCH">Lunch</option>
+                                                <option value="DINNER">Dinner</option>
+                                                <option value="SNACK">Snack</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="text" class="form-control" placeholder="Description">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <button type="button" class="btn btn-sm btn-outline-danger w-100">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="addTemplateMealBtn">
+                                <i class="fas fa-plus-circle me-1"></i>Add Meal
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i> Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary" id="saveTemplateBtn">
+                        <i class="fas fa-save me-1"></i> Save Template
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Diet Plan View Modal -->
+    <div class="modal fade" id="viewPlanModal" tabindex="-1" aria-labelledby="viewPlanModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="viewPlanModalLabel">
+                        <i class="fas fa-clipboard-list me-2"></i>Diet Plan Details
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="planDetailsContent">
+                    <!-- Diet plan details will be loaded here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i> Close
+                    </button>
+                    <button type="button" class="btn btn-primary" id="editPlanBtn">
+                        <i class="fas fa-edit me-1"></i> Edit Plan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p class="mb-0">&copy; 2025 FitVital Hub. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/js/diet-management.js"></script>
+</body>
+</html>

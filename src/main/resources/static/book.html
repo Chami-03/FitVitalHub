@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitVital Hub - Book Appointment</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2196F3;
+            --secondary-color: #4CAF50;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-top: 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: var(--primary-color);
+            color: white;
+            padding: 10px 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .nav-link {
+            color: white !important;
+            margin: 0 10px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            transform: translateY(-2px);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: white;
+            transition: width 0.3s;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 20px;
+        }
+
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 20px;
+            border: none;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: 600;
+        }
+
+        .time-slot {
+            border: 1px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .time-slot:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(33, 150, 243, 0.1);
+        }
+
+        .time-slot.selected {
+            border-color: var(--primary-color);
+            background-color: rgba(33, 150, 243, 0.2);
+            border-width: 2px;
+        }
+
+        .time-slot-date {
+            font-weight: 600;
+        }
+
+        .time-slot-time {
+            font-size: 0.9rem;
+        }
+
+        .alert {
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+        }
+
+        .profile-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 10px;
+            border: 2px solid white;
+        }
+
+        .dropdown-menu {
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border: none;
+            padding: 10px;
+        }
+
+        .dropdown-item {
+            border-radius: 5px;
+            padding: 8px 15px;
+            transition: background-color 0.3s;
+        }
+
+        .action-buttons button {
+            margin-right: 5px;
+        }
+
+        .footer {
+            background-color: var(--dark-color);
+            color: white;
+            text-align: center;
+            padding: 15px 0;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar navbar-expand-lg topbar">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-heartbeat me-2"></i>FitVital Hub</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard.html"><i class="fas fa-home me-1"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/book.html"><i class="fas fa-calendar-plus me-1"></i> Book Checkup</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/diet.html"><i class="fas fa-apple-alt me-1"></i> Diet Plans</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/reports.html"><i class="fas fa-chart-line me-1"></i> Reports</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/feedback.html"><i class="fas fa-comment-dots me-1"></i> Feedback</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Scheduling.html"><i class="fas fa-calendar-alt me-1"></i> Scheduling</a>
+                    </li>
+                </ul>
+                <!-- Profile dropdown moved to the right -->
+                <div class="dropdown user-profile">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <img src="https://via.placeholder.com/40" alt="Profile" class="profile-pic" id="profileImage">
+                        <span class="d-none d-md-inline" id="userName">User</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                        <li><a class="dropdown-item" href="/my-account.html"><i class="fas fa-user me-2"></i>My Account</a></li>
+                        <li><a class="dropdown-item" href="/settings.html"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/login.html"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <div class="container main-content">
+        <h2 class="mb-4"><i class="fas fa-calendar-plus me-2"></i>Book a Checkup</h2>
+
+        <!-- Alert messages -->
+        <div class="alert alert-success d-none" id="successAlert">
+            Operation completed successfully!
+        </div>
+        <div class="alert alert-danger d-none" id="errorAlert">
+            Error processing your request. Please try again.
+        </div>
+
+        <!-- Appointment Booking Form Section -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h4><i class="fas fa-calendar me-2"></i>Schedule New Appointment</h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="appointmentForm">
+                            <div class="mb-3">
+                                <label for="patientId" class="form-label">Patient ID</label>
+                                <input type="text" class="form-control" id="patientId" name="patientId" readonly>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="doctorSelect" class="form-label">Select Doctor</label>
+                                <select class="form-select" id="doctorSelect" name="doctorId" required>
+                                    <option value="">Select a doctor</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="appointmentType" class="form-label">Appointment Type</label>
+                                <select class="form-select" id="appointmentType" name="appointmentType" required>
+                                    <option value="">Select type</option>
+                                    <option value="General Checkup">General Checkup</option>
+                                    <option value="Diet Consultation">Diet Consultation</option>
+                                    <option value="Fitness Assessment">Fitness Assessment</option>
+                                    <option value="Blood Test">Blood Test</option>
+                                    <option value="Mental Health">Mental Health</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="appointmentDate" class="form-label">Appointment Date and Time</label>
+                                <input type="datetime-local" class="form-control" id="appointmentDate" name="appointmentDate" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="notes" class="form-label">Notes (Optional)</label>
+                                <textarea class="form-control" id="notes" name="notes" rows="3"></textarea>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-calendar-check me-2"></i>Schedule Appointment
+                                </button>
+                                <button type="button" id="cancelEditBtn" class="btn btn-secondary d-none">
+                                    <i class="fas fa-times me-2"></i>Cancel Edit
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-info-circle me-2"></i>Appointment Information</h4>
+                    </div>
+                    <div class="card-body">
+                        <p><i class="fas fa-info-circle text-primary me-2"></i> Book your medical appointments easily with our online system.</p>
+                        <p><i class="fas fa-clock text-primary me-2"></i> Appointments are available from 8:00 AM to 5:00 PM on weekdays.</p>
+                        <p><i class="fas fa-exclamation-triangle text-warning me-2"></i> Please arrive 15 minutes before your scheduled appointment time.</p>
+                        <p><i class="fas fa-phone text-success me-2"></i> Need help? Call us at (123) 456-7890.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Your Appointments Section -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h4><i class="fas fa-list me-2"></i>Your Appointments</h4>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Doctor</th>
+                                <th>Type</th>
+                                <th>Date & Time</th>
+                                <th>Status</th>
+                                <th>Notes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointmentTableBody">
+                            <!-- Appointment rows will be added here dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="noAppointmentMessage" class="alert alert-info d-none">
+                    <i class="fas fa-info-circle me-2"></i>You haven't scheduled any appointments yet.
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Confirmation Modal -->
+        <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title" id="deleteModalLabel"><i class="fas fa-exclamation-triangle me-2"></i>Confirm Delete</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Are you sure you want to delete this appointment? This action cannot be undone.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </button>
+                        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                            <i class="fas fa-trash-alt me-2"></i>Delete
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 FitVital Hub. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap and other scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom doctor service scripts -->
+    <script src="/js/doctor-service.js"></script>
+    <script src="/js/direct-doctor-api.js"></script>
+    <script>
+        let currentEditingAppointmentId = null;
+        let currentUserAppointments = [];
+        let deleteTargetId = null;
+        let deleteModal;
+        let currentUser = null;
+
+        // Load current user data when the page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize the modal
+            deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+
+            // Fetch user info
+            fetchCurrentUser();
+
+            // Fetch doctors list
+            loadDoctorsList();
+
+            // Add event listener for cancel edit button
+            document.getElementById('cancelEditBtn').addEventListener('click', resetEditingState);
+        });
+
+        // Function to fetch current user data
+        function fetchCurrentUser() {
+            fetch('/api/feedback/user-info')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Not authenticated');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Store the current user data
+                    currentUser = data;
+
+                    // Set the user ID field
+                    document.getElementById('patientId').value = data.userId;
+
+                    // Update profile info in navbar
+                    if (data.fullName) {
+                        document.getElementById('userName').textContent = data.fullName;
+                    }
+
+                    // Check for profile image URL in various possible field names
+                    const profileImageUrl = data.profileImageUrl ||
+                                          data.profilePicture ||
+                                          data.profilePicturePath ||
+                                          data.profileImagePath;
+
+                    if (profileImageUrl) {
+                        document.getElementById('profileImage').src = profileImageUrl;
+                    } else if (data.userId) {
+                        // Try to load from a conventional path structure
+                        document.getElementById('profileImage').src = `/profile-pictures/${data.userId}.jpg`;
+                    } else {
+                        // Default profile image if no image URL is available
+                        document.getElementById('profileImage').src = 'https://via.placeholder.com/40';
+                    }
+
+                    // After getting user info, load their appointments
+                    loadUserAppointments();
+                })
+                .catch(error => {
+                    console.error('Error fetching user info:', error);
+
+                    // For demo/development: Use a mock user ID if not authenticated
+                    document.getElementById('patientId').value = '1'; // Mock user ID
+                    console.log('Using mock user ID for development purposes');
+
+                    // Still try to load appointments and doctors for development
+                    loadUserAppointments();
+                });
+        }
+
+        // Function to load doctors list
+        function loadDoctorsList() {
+            console.log("Loading doctors list...");
+
+            // Use the direct API call to fetch only doctors
+            getDoctorsDirectly()
+                .then(doctors => {
+                    console.log('Retrieved doctors:', doctors);
+
+                    const doctorSelect = document.getElementById('doctorSelect');
+                    // Clear existing options except the first one
+                    while (doctorSelect.options.length > 1) {
+                        doctorSelect.remove(1);
+                    }
+
+                    // Add doctors to dropdown
+                    doctors.forEach(doctor => {
+                        if (doctor && doctor.id) {
+                            const option = document.createElement('option');
+                            option.value = doctor.id;
+                            option.textContent = `${doctor.fullName || 'Doctor'} (ID: ${doctor.id})`;
+                            doctorSelect.appendChild(option);
+                            console.log(`Added doctor to dropdown: ${doctor.fullName || 'Unknown'} (ID: ${doctor.id})`);
+                        }
+                    });
+
+                    if (doctorSelect.options.length <= 1) {
+                        console.warn('No doctors added to dropdown');
+                        // Add a default option indicating no doctors are available
+                        const option = document.createElement('option');
+                        option.value = "";
+                        option.textContent = "No doctors available";
+                        option.disabled = true;
+                        doctorSelect.appendChild(option);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading doctors:', error);
+                    showErrorAlert("Failed to load doctors. Please try again later.");
+                });
+        }
+
+        // Load user's appointments
+        function loadUserAppointments() {
+            // Get the user ID from the form field
+            const patientId = document.getElementById('patientId').value;
+            if (!patientId) {
+                console.error('No patient ID available');
+                return;
+            }
+
+            fetch(`/api/appointments/patient/${patientId}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`Failed to fetch appointments: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(appointments => {
+                    currentUserAppointments = appointments;
+                    displayAppointments(appointments);
+                })
+                .catch(error => {
+                    console.error('Error fetching user appointments:', error);
+
+                    // For development: Show mock appointments
+                    const mockAppointments = [
+                        {
+                            id: 1,
+                            doctor: { id: 1, fullName: 'Dr. John Smith' },
+                            appointmentType: 'General Checkup',
+                            appointmentDate: '2025-10-25T10:00:00',
+                            status: 'CONFIRMED',
+                            notes: 'Annual checkup'
+                        },
+                        {
+                            id: 2,
+                            doctor: { id: 2, fullName: 'Dr. Sarah Johnson' },
+                            appointmentType: 'Diet Consultation',
+                            appointmentDate: '2025-11-05T14:30:00',
+                            status: 'PENDING',
+                            notes: 'Discuss new diet plan'
+                        }
+                    ];
+
+                    displayAppointments(mockAppointments);
+                });
+        }
+
+        // Display appointments in the table
+        function displayAppointments(appointments) {
+            const tableBody = document.getElementById('appointmentTableBody');
+            const noAppointmentMessage = document.getElementById('noAppointmentMessage');
+
+            // Clear existing rows
+            tableBody.innerHTML = '';
+
+            if (appointments.length === 0) {
+                noAppointmentMessage.classList.remove('d-none');
+                return;
+            }
+
+            noAppointmentMessage.classList.add('d-none');
+
+            // Add appointment rows
+            appointments.forEach(appointment => {
+                const row = document.createElement('tr');
+
+                // Style based on status
+                if (appointment.status === 'CANCELLED') {
+                    row.classList.add('table-secondary');
+                } else if (appointment.status === 'CONFIRMED') {
+                    row.classList.add('table-success');
+                } else if (appointment.status === 'PENDING') {
+                    row.classList.add('table-warning');
+                }
+
+                const doctorName = appointment.doctor ? appointment.doctor.fullName : 'N/A';
+                const formattedDate = new Date(appointment.appointmentDate).toLocaleDateString('en-US', {
+                    year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+                });
+
+                row.innerHTML = `
+                    <td>${doctorName}</td>
+                    <td>${appointment.appointmentType || 'N/A'}</td>
+                    <td>${formattedDate}</td>
+                    <td><span class="badge ${getBadgeClass(appointment.status)}">${appointment.status || 'PENDING'}</span></td>
+                    <td>${appointment.notes || 'No notes'}</td>
+                    <td class="action-buttons">
+                        ${appointment.status !== 'CANCELLED' ? `
+                            <button class="btn btn-sm btn-primary edit-btn" data-id="${appointment.id}">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="btn btn-sm btn-warning reschedule-btn" data-id="${appointment.id}">
+                                <i class="fas fa-calendar-alt"></i> Reschedule
+                            </button>
+                            <button class="btn btn-sm btn-danger cancel-btn" data-id="${appointment.id}">
+                                <i class="fas fa-times-circle"></i> Cancel
+                            </button>
+                            <button class="btn btn-sm btn-danger delete-btn" data-id="${appointment.id}">
+                                <i class="fas fa-trash-alt"></i> Delete
+                            </button>
+                        ` : '<span class="text-muted">Cancelled</span>'}
+                    </td>
+                `;
+
+                tableBody.appendChild(row);
+            });
+
+            // Add event listeners to the newly created buttons
+            document.querySelectorAll('.edit-btn').forEach(button => {
+                button.addEventListener('click', handleEditAppointment);
+            });
+
+            document.querySelectorAll('.reschedule-btn').forEach(button => {
+                button.addEventListener('click', handleRescheduleAppointment);
+            });
+
+            document.querySelectorAll('.cancel-btn').forEach(button => {
+                button.addEventListener('click', handleCancelAppointment);
+            });
+
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.addEventListener('click', handleDeleteButtonClick);
+            });
+        }
+
+        // Helper function to get appropriate badge class based on status
+        function getBadgeClass(status) {
+            switch(status) {
+                case 'CONFIRMED': return 'bg-success';
+                case 'CANCELLED': return 'bg-secondary';
+                case 'PENDING': return 'bg-warning text-dark';
+                default: return 'bg-info';
+            }
+        }
+
+        // Form submission handler
+        document.getElementById('appointmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Get form values
+            const patientId = document.getElementById('patientId').value;
+            const doctorId = document.getElementById('doctorSelect').value;
+            const appointmentType = document.getElementById('appointmentType').value;
+            const appointmentDateRaw = document.getElementById('appointmentDate').value;
+            const notes = document.getElementById('notes').value;
+
+            // Validate required fields
+            if (!patientId || !doctorId || !appointmentType || !appointmentDateRaw) {
+                showErrorAlert('Please fill in all required fields');
+                return;
+            }
+
+            try {
+                // Format the date properly for the backend
+                // The backend expects: 2025-10-20T10:00:00 format
+                const dateParts = appointmentDateRaw.split('T');
+                if (dateParts.length !== 2) {
+                    throw new Error('Invalid date format');
+                }
+
+                const dateStr = dateParts[0]; // YYYY-MM-DD
+                const timeStr = dateParts[1]; // HH:MM
+
+                const appointmentDate = `${dateStr}T${timeStr}:00`; // Add seconds component
+
+                console.log("Input date:", appointmentDateRaw);
+                console.log("Formatted date for backend:", appointmentDate);
+
+                // Create appointment object
+                const appointmentData = {
+                    patientId: parseInt(patientId),
+                    doctorId: parseInt(doctorId),
+                    appointmentDate: appointmentDate,
+                    appointmentType: appointmentType,
+                    notes: notes || "",
+                    status: 'CONFIRMED'
+                };
+
+                // Log the data being sent for debugging
+                console.log("Sending appointment data:", JSON.stringify(appointmentData));
+
+                // Use the public booking endpoint for new appointments
+                let url = '/api/appointments/public/book';
+                let method = 'POST';
+
+                // If editing existing appointment
+                if (currentEditingAppointmentId) {
+                    // For edit, use the update endpoint
+                    appointmentData.id = currentEditingAppointmentId;
+                    url = `/api/appointments/${currentEditingAppointmentId}`;
+                    method = 'PUT';
+                }
+
+                // Show loading state
+                const submitButton = document.querySelector('button[type="submit"]');
+                const originalButtonText = submitButton.textContent;
+                submitButton.disabled = true;
+                submitButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...';
+
+                // Send appointment to server
+                fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        // Add authentication header from session if available
+                        ...getAuthHeaders()
+                    },
+                    body: JSON.stringify(appointmentData),
+                    credentials: 'include' // Include cookies in the request
+                })
+                .then(response => {
+                    console.log("Server response status:", response.status);
+
+                    // Re-enable button
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = originalButtonText;
+
+                    if (!response.ok) {
+                        // Get error message from response if possible
+                        return response.text().then(text => {
+                            console.error("Error response body:", text);
+                            throw new Error(`Server responded with ${response.status}: ${text}`);
+                        });
+                    }
+
+                    return response.json();
+                })
+                .then(data => {
+                    console.log("Success! Appointment created:", data);
+
+                    // Show success message
+                    showSuccessAlert(currentEditingAppointmentId
+                        ? 'Appointment updated successfully!'
+                        : 'Appointment scheduled successfully!');
+
+                    // Reset form
+                    document.getElementById('appointmentForm').reset();
+                    document.getElementById('patientId').value = patientId; // Keep patient ID
+
+                    // Reset editing state
+                    resetEditingState();
+
+                    // Reload user appointments
+                    loadUserAppointments();
+                })
+                .catch(error => {
+                    console.error('Error processing appointment:', error);
+                    showErrorAlert('Failed to process appointment. Please try again. Error: ' + error.message);
+                });
+
+            } catch (error) {
+                console.error('Error preparing appointment data:', error);
+                showErrorAlert('Failed to process appointment data. Error: ' + error.message);
+
+                // Re-enable button if needed
+                const submitButton = document.querySelector('button[type="submit"]');
+                submitButton.disabled = false;
+                submitButton.innerHTML = '<i class="fas fa-calendar-check me-2"></i>Schedule Appointment';
+            }
+        });
+
+        // Handle edit appointment
+        function handleEditAppointment(e) {
+            const appointmentId = parseInt(e.currentTarget.dataset.id);
+            currentEditingAppointmentId = appointmentId;
+
+            // Find the appointment in the array
+            const appointment = currentUserAppointments.find(a => a.id === appointmentId);
+
+            if (appointment) {
+                // Populate the form with the appointment data
+                document.getElementById('patientId').value = appointment.patient ? appointment.patient.id : appointment.patientId;
+                document.getElementById('doctorSelect').value = appointment.doctor ? appointment.doctor.id : appointment.doctorId;
+                document.getElementById('appointmentType').value = appointment.appointmentType || '';
+
+                // Format the date for datetime-local input
+                const appointmentDate = new Date(appointment.appointmentDate);
+                document.getElementById('appointmentDate').value = formatDateForInput(appointmentDate);
+
+                document.getElementById('notes').value = appointment.notes || '';
+
+                // Update form title and button
+                document.querySelector('.card-header h4').innerHTML = '<i class="fas fa-edit me-2"></i>Edit Appointment';
+                document.querySelector('button[type="submit"]').innerHTML = '<i class="fas fa-save me-2"></i>Update Appointment';
+                document.getElementById('cancelEditBtn').classList.remove('d-none');
+
+                // Scroll to the form
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Handle reschedule appointment
+        function handleRescheduleAppointment(e) {
+            const appointmentId = parseInt(e.currentTarget.dataset.id);
+
+            // Find the appointment in the array
+            const appointment = currentUserAppointments.find(a => a.id === appointmentId);
+
+            if (appointment) {
+                currentEditingAppointmentId = appointmentId;
+
+                // Populate the form only with essential fields for rescheduling
+                document.getElementById('patientId').value = appointment.patient ? appointment.patient.id : appointment.patientId;
+                document.getElementById('doctorSelect').value = appointment.doctor ? appointment.doctor.id : appointment.doctorId;
+                document.getElementById('appointmentType').value = appointment.appointmentType || '';
+                document.getElementById('notes').value = appointment.notes || '';
+
+                // Clear the date to prompt user to select a new one
+                document.getElementById('appointmentDate').value = '';
+
+                // Update form title and button
+                document.querySelector('.card-header h4').innerHTML = '<i class="fas fa-calendar-alt me-2"></i>Reschedule Appointment';
+                document.querySelector('button[type="submit"]').innerHTML = '<i class="fas fa-calendar-check me-2"></i>Confirm Reschedule';
+                document.getElementById('cancelEditBtn').classList.remove('d-none');
+
+                // Focus on the date field
+                document.getElementById('appointmentDate').focus();
+
+                // Scroll to the form
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Handle cancel appointment
+        function handleCancelAppointment(e) {
+            const appointmentId = e.currentTarget.dataset.id;
+
+            if (confirm('Are you sure you want to cancel this appointment?')) {
+                fetch(`/api/appointments/${appointmentId}/cancel`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`Failed to cancel appointment: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Show success message
+                    showSuccessAlert('Appointment cancelled successfully!');
+
+                    // Reload appointments
+                    loadUserAppointments();
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showErrorAlert('Failed to cancel appointment. Please try again.');
+                });
+            }
+        }
+
+        // Handle delete button click
+        function handleDeleteButtonClick(e) {
+            deleteTargetId = e.currentTarget.dataset.id;
+            deleteModal.show();
+        }
+
+        // Handle confirm delete
+        document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+            if (!deleteTargetId) return;
+
+            fetch(`/api/appointments/${deleteTargetId}`, {
+                method: 'DELETE'
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Failed to delete appointment: ${response.status}`);
+                }
+                return response.json().catch(e => {
+                    // If no JSON response, create a default success object
+                    if (response.status === 204) {
+                        return { success: true };
+                    }
+                    throw e;
+                });
+            })
+            .then(data => {
+                // Hide modal
+                deleteModal.hide();
+
+                // Show success message
+                showSuccessAlert('Appointment deleted successfully!');
+
+                // Reset delete target
+                deleteTargetId = null;
+
+                // Reload appointments
+                loadUserAppointments();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                deleteModal.hide();
+                showErrorAlert('Failed to delete appointment. Please try again.');
+            });
+        });
+
+        // Reset form editing state
+        function resetEditingState() {
+            currentEditingAppointmentId = null;
+            document.querySelector('.card-header h4').innerHTML = '<i class="fas fa-calendar me-2"></i>Schedule New Appointment';
+            document.querySelector('button[type="submit"]').innerHTML = '<i class="fas fa-calendar-check me-2"></i>Schedule Appointment';
+            document.getElementById('cancelEditBtn').classList.add('d-none');
+            document.getElementById('appointmentForm').reset();
+
+            // Set patient ID back
+            if (currentUser && currentUser.userId) {
+                document.getElementById('patientId').value = currentUser.userId;
+            } else {
+                document.getElementById('patientId').value = '1'; // Default for development
+            }
+        }
+
+        // Show success alert
+        function showSuccessAlert(message) {
+            const successAlert = document.getElementById('successAlert');
+            successAlert.textContent = message;
+            successAlert.classList.remove('d-none');
+            document.getElementById('errorAlert').classList.add('d-none');
+
+            // Auto hide after 3 seconds
+            setTimeout(() => {
+                successAlert.classList.add('d-none');
+            }, 3000);
+        }
+
+        // Show error alert
+        function showErrorAlert(message) {
+            const errorAlert = document.getElementById('errorAlert');
+            errorAlert.textContent = message;
+            errorAlert.classList.remove('d-none');
+            document.getElementById('successAlert').classList.add('d-none');
+        }
+
+        // Helper function to format date for datetime-local input
+        function formatDateForInput(date) {
+            return date.getFullYear() + '-' +
+                   padZero(date.getMonth() + 1) + '-' +
+                   padZero(date.getDate()) + 'T' +
+                   padZero(date.getHours()) + ':' +
+                   padZero(date.getMinutes());
+        }
+
+        // Helper function to pad zeros for date formatting
+        function padZero(num) {
+            return num.toString().padStart(2, '0');
+        }
+
+        // Helper function to get authentication headers
+        function getAuthHeaders() {
+            const headers = {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            };
+
+            // Check if there's a session token in localStorage
+            const token = localStorage.getItem('authToken');
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+
+            // Get CSRF token from meta tag if available (Spring Security often requires this)
+            const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+            const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
+
+            if (csrfToken && csrfHeader) {
+                headers[csrfHeader] = csrfToken;
+            }
+
+            return headers;
+        }
+    </script>
+</body>
+</html>

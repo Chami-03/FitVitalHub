@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FitVital Hub - Diet Plans</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        .sidebar { background: #2196F3; color: white; height: 100vh; padding: 20px; }
+        .content { padding: 20px; }
+        .plan-card {
+            transition: all 0.3s;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+        .plan-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        .plan-header {
+            background: linear-gradient(rgba(33, 150, 243, 0.8), rgba(33, 150, 243, 0.6)),
+                        url('https://images.unsplash.com/photo-1490645935967-10de6ba17061?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            color: white;
+            padding: 30px 20px;
+        }
+        .meal-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .meal-card {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+        .meal-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.12);
+        }
+        .nutrition-badge {
+            font-size: 0.8rem;
+            padding: 0.35rem 0.65rem;
+            margin-right: 5px;
+        }
+        .hero-banner {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)),
+                      url('https://images.unsplash.com/photo-1498837167922-ddd27525d352?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 60px 0;
+            margin-bottom: 40px;
+            border-radius: 15px;
+        }
+        .nav-tabs .nav-link {
+            color: #2196F3;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-weight: 500;
+        }
+        .nav-tabs .nav-link.active {
+            color: #0d6efd;
+            border-bottom: 3px solid #0d6efd;
+            background: transparent;
+        }
+        .icon-block {
+            font-size: 2.5rem;
+            color: #2196F3;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+<div class="d-flex">
+    <div class="sidebar col-3" id="sidebar-container">
+        <h4>FitVital Hub</h4>
+        <div id="nav-placeholder"></div>
+    </div>
+
+    <div class="content col-9">
+        <div class="hero-banner text-center">
+            <h1 class="display-4">Your Personalized Diet Plan</h1>
+            <p class="lead">Nutrition tailored to your health goals and preferences</p>
+        </div>
+
+        <ul class="nav nav-tabs mb-4" id="dietTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="current-tab" data-bs-toggle="tab" data-bs-target="#current" type="button" role="tab">Current Plan</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab">Plan History</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="request-tab" data-bs-toggle="tab" data-bs-target="#request" type="button" role="tab">Request Changes</button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="dietTabContent">
+            <!-- Current Diet Plan Tab -->
+            <div class="tab-pane fade show active" id="current" role="tabpanel">
+                <div class="plan-card">
+                    <div class="plan-header">
+                        <h3 id="dietPlanName"></h3>
+                        <div class="d-flex justify-content-between">
+                            <span id="dietPlanAssignedDate"></span>
+                            <span id="dietPlanCalories"></span>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="row mb-4">
+                            <div class="col-md-4 text-center mb-3 mb-md-0">
+                                <div class="icon-block">
+                                    <i class="bi bi-egg-fried"></i>
+                                </div>
+                                <h5 id="calorieRange"></h5>
+                                <p class="text-muted">Daily Calories</p>
+                            </div>
+                            <div class="col-md-4 text-center mb-3 mb-md-0">
+                                <div class="icon-block">
+                                    <i class="bi bi-droplet"></i>
+                                </div>
+                                <h5 id="waterIntake"></h5>
+                                <p class="text-muted">Water Intake</p>
+                            </div>
+                            <div class="col-md-4 text-center mb-3 mb-md-0">
+                                <div class="icon-block">
+                                    <i class="bi bi-pie-chart"></i>
+                                </div>
+                                <h5 id="macroSplit"></h5>
+                                <p class="text-muted">Macros Split</p>
+                            </div>
+                        </div>
+
+                        <h4 class="mb-3">Daily Meal Plan</h4>
+
+                        <div class="row g-4" id="mealContainer">
+                            <p class="text-center">Loading meal plan...</p>
+                        </div>
+
+                        <div class="alert alert-info mt-4">
+                            <h5><i class="bi bi-info-circle"></i> Notes from your Dietitian</h5>
+                            <p id="dietitianNotes"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diet Plan History Tab -->
+            <div class="tab-pane fade" id="history" role="tabpanel">
+                <div class="alert alert-light border p-4 mb-4">
+                    <h4>Your Diet Plan History</h4>
+                    <p>Review your previous diet plans and track your nutritional journey.</p>
+                </div>
+
+                <div id="dietPlanHistory" class="list-group">
+                    <p class="text-center">Loading diet plan history...</p>
+                </div>
+            </div>
+
+            <!-- Request Changes Tab -->
+            <div class="tab-pane fade" id="request" role="tabpanel">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h4 class="card-title mb-4">Request Diet Plan Changes</h4>
+                        <form id="dietChangeForm">
+                            <div class="mb-3">
+                                <label for="requestReason" class="form-label">Reason for Request</label>
+                                <select class="form-select" id="requestReason" required>
+                                    <option value="" selected disabled>Select a reason</option>
+                                    <option value="allergies">Food Allergies/Intolerances</option>
+                                    <option value="preferences">Food Preferences</option>
+                                    <option value="effectiveness">Plan Not Effective</option>
+                                    <option value="lifestyle">Lifestyle Changes</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="requestDetails" class="form-label">Details</label>
+                                <textarea class="form-control" id="requestDetails" rows="5" placeholder="Please provide specific details about your request..." required></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="preferredFoods" class="form-label">Preferred Foods (Optional)</label>
+                                <input type="text" class="form-control" id="preferredFoods" placeholder="List foods you would like to include">
+                            </div>
+                            <div class="mb-3">
+                                <label for="excludedFoods" class="form-label">Foods to Exclude (Optional)</label>
+                                <input type="text" class="form-control" id="excludedFoods" placeholder="List foods you would like to avoid">
+                            </div>
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary">Submit Request</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/patient-diet.js"></script>
+</body>
+</html>

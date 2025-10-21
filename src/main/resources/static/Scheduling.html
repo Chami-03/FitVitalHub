@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitVital Hub - Staff Work Assignment</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2196F3;
+            --secondary-color: #4CAF50;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #0dcaf0;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-top: 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: var(--primary-color);
+            color: white;
+            padding: 10px 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .nav-link {
+            color: white !important;
+            margin: 0 10px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            transform: translateY(-2px);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: white;
+            transition: width 0.3s;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 20px;
+        }
+
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 20px;
+            border: none;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: 600;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+        }
+
+        .profile-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 10px;
+            border: 2px solid white;
+        }
+
+        .dropdown-menu {
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border: none;
+            padding: 10px;
+        }
+
+        .dropdown-item {
+            border-radius: 5px;
+            padding: 8px 15px;
+            transition: background-color 0.3s;
+        }
+
+        .dropdown-item:hover {
+            background-color: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .task-item {
+            border-left: 3px solid var(--primary-color);
+            padding-left: 10px;
+        }
+
+        .loading-spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: var(--primary-color);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .btn-icon {
+            margin-right: 5px;
+        }
+
+        /* Modal styling */
+        .modal-content {
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .modal-footer {
+            border-top: 1px solid #dee2e6;
+        }
+
+        .footer {
+            background-color: var(--dark-color);
+            color: white;
+            text-align: center;
+            padding: 15px 0;
+            margin-top: auto;
+        }
+
+        .nav-tabs .nav-link {
+            color: var(--dark-color) !important;
+            border-radius: 5px 5px 0 0;
+            padding: 10px 15px;
+            font-weight: 500;
+            margin-right: 5px;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: var(--primary-color) !important;
+            border-bottom: 2px solid var(--primary-color);
+            font-weight: 600;
+        }
+
+        .nav-tabs .nav-link:hover:not(.active) {
+            border-color: transparent;
+            background-color: rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar navbar-expand-lg topbar">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-heartbeat me-2"></i>FitVital Hub</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard.html"><i class="fas fa-home me-1"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/book.html"><i class="fas fa-calendar-plus me-1"></i> Book Checkup</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/diet.html"><i class="fas fa-apple-alt me-1"></i> Diet Plans</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/reports.html"><i class="fas fa-chart-line me-1"></i> Reports</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/feedback.html"><i class="fas fa-comment-dots me-1"></i> Feedback</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/Scheduling.html"><i class="fas fa-calendar-alt me-1"></i> Scheduling</a>
+                    </li>
+                </ul>
+                <!-- Profile dropdown moved to the right -->
+                <div class="dropdown user-profile">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <img src="/profile-pictures/8_1760892494308_vector-icon-young-mans-avatar-600nw-2418817965.webp" alt="Profile" class="profile-pic" id="userProfileImage">
+                        <span class="d-none d-md-inline" id="userFullName">User</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                        <li><a class="dropdown-item" href="/my-account.html"><i class="fas fa-user me-2"></i>Edit Profile</a></li>
+                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#changePasswordModal"><i class="fas fa-key me-2"></i>Change Password</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/login.html"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="mb-1">Staff Scheduling</h2>
+                <p class="text-muted">Manage staff work assignments and assign tasks to staff members.</p>
+            </div>
+        </div>
+
+        <div id="status-message"></div>
+
+        <!-- Tabs for Staff Task Management -->
+        <ul class="nav nav-tabs mb-4" id="staffTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="tasks-tab" data-bs-toggle="tab" data-bs-target="#tasks" type="button" role="tab" aria-controls="tasks" aria-selected="true">
+                    <i class="fas fa-tasks me-1"></i> Staff Tasks
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="create-tab" data-bs-toggle="tab" data-bs-target="#create" type="button" role="tab" aria-controls="create" aria-selected="false">
+                    <i class="fas fa-plus-circle me-1"></i> Create Assignment
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="staffTabsContent">
+            <!-- Staff Tasks Tab -->
+            <div class="tab-pane fade show active" id="tasks" role="tabpanel" aria-labelledby="tasks-tab">
+                <div class="card">
+                    <div class="card-header bg-white text-dark d-flex justify-content-between align-items-center">
+                        <h5 class="m-0"><i class="fas fa-list-check me-2 text-primary"></i>Staff Task Assignments</h5>
+                        <div>
+                            <div class="btn-group me-2">
+                                <button id="filterAllBtn" class="btn btn-sm btn-outline-primary active">All</button>
+                                <button id="filterPendingBtn" class="btn btn-sm btn-outline-warning">Pending</button>
+                                <button id="filterInProgressBtn" class="btn btn-sm btn-outline-info">In Progress</button>
+                                <button id="filterCompletedBtn" class="btn btn-sm btn-outline-success">Completed</button>
+                            </div>
+                            <button id="refreshTasksBtn" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Task</th>
+                                        <th>Assigned Staff</th>
+                                        <th>Period</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tasksTableBody">
+                                    <!-- Will be populated from API -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="noTasksMessage" class="alert alert-info d-none">
+                            <i class="fas fa-info-circle me-2"></i>
+                            No staff tasks found in the system.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Create Assignment Tab -->
+            <div class="tab-pane fade" id="create" role="tabpanel" aria-labelledby="create-tab">
+                <div class="card">
+                    <div class="card-header bg-white text-dark">
+                        <h5><i class="fas fa-user-plus me-2 text-primary"></i>Create New Staff Assignment</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="createTaskForm">
+                            <div class="mb-3">
+                                <label for="staffSelect" class="form-label">Select Staff Member</label>
+                                <select class="form-select" id="staffSelect" required>
+                                    <option value="" selected disabled>Choose a staff member...</option>
+                                    <!-- Will be populated from API -->
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="taskTemplateSelect" class="form-label">Choose Task Template (Optional)</label>
+                                <select class="form-select" id="taskTemplateSelect">
+                                    <!-- Will be populated from task-templates.js -->
+                                </select>
+                                <div class="form-text text-muted">Select a predefined task or create your own below</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="taskName" class="form-label">Task Name</label>
+                                <select class="form-select" id="taskName" required>
+                                    <option value="" selected disabled>Select a task name...</option>
+                                    <!-- Will be populated with task templates -->
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="taskDescription" class="form-label">Task Description</label>
+                                <textarea class="form-control" id="taskDescription" rows="3" placeholder="Describe the task in detail"></textarea>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="startDate" class="form-label">Start Date</label>
+                                    <input type="datetime-local" class="form-control" id="startDate" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="endDate" class="form-label">End Date</label>
+                                    <input type="datetime-local" class="form-control" id="endDate" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="taskNotes" class="form-label">Notes</label>
+                                <textarea class="form-control" id="taskNotes" rows="2" placeholder="Any additional notes"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-plus-circle me-2"></i>Create Assignment
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p class="mb-0">&copy; 2025 FitVital Hub. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Edit Task Modal -->
+    <div class="modal fade" id="editTaskModal" tabindex="-1" aria-labelledby="editTaskModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editTaskModalLabel">Edit Staff Assignment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editTaskForm">
+                        <input type="hidden" id="editTaskId">
+                        <div class="mb-3">
+                            <label for="editStaffSelect" class="form-label">Assigned Staff</label>
+                            <select class="form-select" id="editStaffSelect" required>
+                                <option value="" selected disabled>Choose a staff member...</option>
+                                <!-- Will be populated from API -->
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editTaskName" class="form-label">Task Name</label>
+                            <input type="text" class="form-control" id="editTaskName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editTaskDescription" class="form-label">Task Description</label>
+                            <textarea class="form-control" id="editTaskDescription" rows="3"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="editStartDate" class="form-label">Start Date</label>
+                                <input type="datetime-local" class="form-control" id="editStartDate" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="editEndDate" class="form-label">End Date</label>
+                                <input type="datetime-local" class="form-control" id="editEndDate" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editStatus" class="form-label">Status</label>
+                            <select class="form-select" id="editStatus" required>
+                                <option value="PENDING">Pending</option>
+                                <option value="IN_PROGRESS">In Progress</option>
+                                <option value="COMPLETED">Completed</option>
+                                <option value="CANCELLED">Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editTaskNotes" class="form-label">Notes</label>
+                            <textarea class="form-control" id="editTaskNotes" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveTaskChanges">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Task Details Modal -->
+    <div class="modal fade" id="viewTaskModal" tabindex="-1" aria-labelledby="viewTaskModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="viewTaskModalLabel">Task Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="card">
+                        <div class="card-header bg-light">
+                            <h5 id="viewTaskName" class="m-0"></h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Assigned To:</strong> <span id="viewStaffName"></span></p>
+                            <p><strong>Status:</strong> <span id="viewStatus"></span></p>
+                            <p><strong>Period:</strong> <span id="viewPeriod"></span></p>
+                            <hr>
+                            <h6>Description</h6>
+                            <p id="viewDescription"></p>
+                            <h6>Notes</h6>
+                            <p id="viewNotes"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="editTaskBtn">Edit Task</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="deleteConfirmModalLabel">Confirm Delete</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i> Warning: This action cannot be undone.
+                    </div>
+                    <p>Are you sure you want to delete this staff assignment?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="confirmDelete">Delete Assignment</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/staff-scheduling.js"></script>
+    <script src="js/task-templates.js"></script>
+</body>
+</html>

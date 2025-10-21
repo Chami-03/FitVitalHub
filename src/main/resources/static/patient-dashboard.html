@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitVital Hub - Patient Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #2196F3;
+            --secondary-color: #4CAF50;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-top: 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: var(--primary-color);
+            color: white;
+            padding: 10px 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .nav-link {
+            color: white !important;
+            margin: 0 10px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            transform: translateY(-2px);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: white;
+            transition: width 0.3s;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 20px;
+        }
+
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 20px;
+            border: none;
+            background-color: white;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: 600;
+            padding: 12px 20px;
+        }
+
+        .dashboard-stats {
+            background: linear-gradient(135deg, var(--primary-color), #64b5f6);
+            color: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+        }
+
+        .profile-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 10px;
+            border: 2px solid white;
+        }
+
+        .dropdown-menu {
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border: none;
+            padding: 10px;
+        }
+
+        .dropdown-item {
+            border-radius: 5px;
+            padding: 8px 15px;
+            transition: background-color 0.3s;
+            color: #212529;
+        }
+
+        .dropdown-item:hover {
+            background-color: #e9ecef;
+        }
+
+        #loading {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2000;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loader {
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid var(--primary-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 2s linear infinite;
+        }
+
+        .footer {
+            background-color: var(--dark-color);
+            color: white;
+            text-align: center;
+            padding: 15px 0;
+            margin-top: auto;
+        }
+
+        .health-stat {
+            display: flex;
+            align-items: center;
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .health-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.5rem;
+        }
+
+        .weight-icon {
+            background: rgba(76, 175, 80, 0.1);
+            color: var(--secondary-color);
+        }
+
+        .bmi-icon {
+            background: rgba(255, 152, 0, 0.1);
+            color: #ff9800;
+        }
+
+        .bp-icon {
+            background: rgba(244, 67, 54, 0.1);
+            color: #f44336;
+        }
+
+        .health-info {
+            flex-grow: 1;
+        }
+
+        .health-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .health-label {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        .trend {
+            display: flex;
+            align-items: center;
+            font-size: 0.85rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+
+        .trend-up {
+            background: rgba(76, 175, 80, 0.1);
+            color: var(--secondary-color);
+        }
+
+        .trend-down {
+            background: rgba(244, 67, 54, 0.1);
+            color: #f44336;
+        }
+
+        .trend-stable {
+            background: rgba(255, 152, 0, 0.1);
+            color: #ff9800;
+        }
+
+        .trend i {
+            margin-right: 5px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 250px;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .appointment-item {
+            background-color: white;
+            border-left: 4px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .appointment-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .appointment-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: #212529;
+        }
+
+        .appointment-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            color: #6c757d;
+        }
+
+        .appointment-info i {
+            width: 24px;
+            color: var(--primary-color);
+            margin-right: 10px;
+        }
+
+        .btn-report-issue {
+            background: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .btn-report-issue:hover {
+            background: rgba(220, 53, 69, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .diet-plan-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .diet-plan-item:last-child {
+            border-bottom: none;
+        }
+
+        .diet-icon {
+            background: rgba(33, 150, 243, 0.1);
+            color: var(--primary-color);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+
+        .diet-info {
+            flex-grow: 1;
+        }
+
+        .diet-title {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .diet-desc {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .macro-item {
+            background: rgba(33, 150, 243, 0.1);
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .macro-protein { color: #ff9800; }
+        .macro-carbs { color: var(--secondary-color); }
+        .macro-fat { color: #f44336; }
+
+        .activity-item, .report-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .activity-item:last-child, .report-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon, .report-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+
+        .activity-icon {
+            background: rgba(33, 150, 243, 0.1);
+            color: var(--primary-color);
+        }
+
+        .report-icon {
+            background: rgba(244, 67, 54, 0.1);
+            color: #f44336;
+        }
+
+        .activity-info, .report-info {
+            flex-grow: 1;
+        }
+
+        .activity-title, .report-title {
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .activity-date, .report-date {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+
+        .download-btn {
+            background: rgba(33, 150, 243, 0.1);
+            color: var(--primary-color);
+            border: none;
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            border-radius: 5px;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            margin-left: auto;
+        }
+
+        .download-btn:hover {
+            background: rgba(33, 150, 243, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .download-btn i {
+            margin-right: 5px;
+        }
+
+        h2 {
+            color: #212529;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .text-muted {
+            color: #6c757d !important;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 991px) {
+            .dashboard-stats {
+                margin-bottom: 15px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .health-stat {
+                flex-wrap: wrap;
+            }
+
+            .trend {
+                margin-top: 10px;
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar navbar-expand-lg topbar">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-heartbeat me-2"></i>FitVital Hub</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/patient-dashboard.html"><i class="fas fa-home me-1"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/book.html"><i class="fas fa-calendar-plus me-1"></i> Book Checkup</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/diet.html"><i class="fas fa-apple-alt me-1"></i> Diet Plans</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/patient-reports.html"><i class="fas fa-chart-line me-1"></i> Reports</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/feedback.html"><i class="fas fa-comment-dots me-1"></i> Feedback</a>
+                    </li>
+                </ul>
+
+                <!-- Profile dropdown moved to the right -->
+                <div class="dropdown user-profile">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <img src="/profile-pictures/8_1760892494308_vector-icon-young-mans-avatar-600nw-2418817965.webp" alt="Profile" class="profile-pic" id="userAvatar">
+                        <span class="d-none d-md-inline" id="userFullName">John Doe</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                        <li><a class="dropdown-item" href="/my-account.html"><i class="fas fa-user me-2"></i>My Profile</a></li>
+                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#changePasswordModal"><i class="fas fa-key me-2"></i>Change Password</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteAccountModal"><i class="fas fa-trash me-2"></i>Delete Account</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/login.html"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main content -->
+    <div class="container main-content">
+        <div class="row mb-4">
+            <div class="col">
+                <h2>Patient Dashboard</h2>
+                <p class="text-muted">Welcome back! Here's your health summary as of October 20, 2025</p>
+            </div>
+        </div>
+
+        <!-- Health Stats Summary -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="dashboard-stats">
+                    <i class="fas fa-heartbeat stat-icon"></i>
+                    <h3>72 BPM</h3>
+                    <p class="mb-0">Heart Rate</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="dashboard-stats">
+                    <i class="fas fa-weight stat-icon"></i>
+                    <h3>76.2 kg</h3>
+                    <p class="mb-0">Weight</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="dashboard-stats">
+                    <i class="fas fa-calculator stat-icon"></i>
+                    <h3>23.4</h3>
+                    <p class="mb-0">BMI</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Health Progress Section -->
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-line me-2"></i> Health Progress
+                    </div>
+                    <div class="card-body">
+                        <!-- Health statistics -->
+                        <div class="health-stats">
+                            <div class="health-stat">
+                                <div class="health-icon weight-icon">
+                                    <i class="fas fa-weight"></i>
+                                </div>
+                                <div class="health-info">
+                                    <div class="health-value">76.2 kg</div>
+                                    <div class="health-label">Weight</div>
+                                </div>
+                                <div class="trend trend-down">
+                                    <i class="fas fa-arrow-down"></i> 2.1 kg
+                                </div>
+                            </div>
+
+                            <div class="health-stat">
+                                <div class="health-icon bmi-icon">
+                                    <i class="fas fa-calculator"></i>
+                                </div>
+                                <div class="health-info">
+                                    <div class="health-value">23.4</div>
+                                    <div class="health-label">BMI</div>
+                                </div>
+                                <div class="trend trend-stable">
+                                    <i class="fas fa-minus"></i> Stable
+                                </div>
+                            </div>
+
+                            <div class="health-stat">
+                                <div class="health-icon bp-icon">
+                                    <i class="fas fa-heartbeat"></i>
+                                </div>
+                                <div class="health-info">
+                                    <div class="health-value">120/80 mmHg</div>
+                                    <div class="health-label">Blood Pressure</div>
+                                </div>
+                                <div class="trend trend-up">
+                                    <i class="fas fa-arrow-up"></i> Improved
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="chart-container">
+                            <canvas id="progressChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diet Plan Summary -->
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-utensils me-2"></i> Diet Plan Summary
+                    </div>
+                    <div class="card-body">
+                        <div class="diet-plan-item">
+                            <div class="diet-icon">
+                                <i class="fas fa-egg"></i>
+                            </div>
+                            <div class="diet-info">
+                                <div class="diet-title">Breakfast</div>
+                                <div class="diet-desc">Oatmeal with berries and Greek yogurt</div>
+                                <div>
+                                    <span class="macro-item macro-protein">24g Protein</span>
+                                    <span class="macro-item macro-carbs">45g Carbs</span>
+                                    <span class="macro-item macro-fat">9g Fat</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="diet-plan-item">
+                            <div class="diet-icon">
+                                <i class="fas fa-apple-alt"></i>
+                            </div>
+                            <div class="diet-info">
+                                <div class="diet-title">Morning Snack</div>
+                                <div class="diet-desc">Almonds and a banana</div>
+                                <div>
+                                    <span class="macro-item macro-protein">6g Protein</span>
+                                    <span class="macro-item macro-carbs">27g Carbs</span>
+                                    <span class="macro-item macro-fat">14g Fat</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="diet-plan-item">
+                            <div class="diet-icon">
+                                <i class="fas fa-drumstick-bite"></i>
+                            </div>
+                            <div class="diet-info">
+                                <div class="diet-title">Lunch</div>
+                                <div class="diet-desc">Grilled chicken salad with olive oil dressing</div>
+                                <div>
+                                    <span class="macro-item macro-protein">35g Protein</span>
+                                    <span class="macro-item macro-carbs">12g Carbs</span>
+                                    <span class="macro-item macro-fat">18g Fat</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer text-center">
+                        <a href="/diet.html" class="btn btn-primary">View Full Diet Plan</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Appointments -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-calendar-check me-2"></i> Upcoming Appointments
+                    </div>
+                    <div class="card-body">
+                        <div class="appointment-item">
+                            <h6 class="appointment-title">Appointment with Dr. Jane Wilson</h6>
+                            <div class="appointment-info">
+                                <i class="fas fa-calendar-day"></i>
+                                <span>Fri, Oct 24, 2025, 11:30 AM</span>
+                            </div>
+                            <div class="appointment-info">
+                                <i class="fas fa-tag"></i>
+                                <span>Fitness Assessment</span>
+                            </div>
+                            <div class="appointment-info">
+                                <i class="fas fa-clipboard-list"></i>
+                                <span>Notes: Annual fitness check</span>
+                            </div>
+                            <div class="mt-3">
+                                <button class="btn-report-issue" onclick="reportConflict(1)">
+                                    <i class="fas fa-exclamation-triangle me-2"></i> Report Issue
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="appointment-item">
+                            <h6 class="appointment-title">Appointment with Dr. Michael Chen</h6>
+                            <div class="appointment-info">
+                                <i class="fas fa-calendar-day"></i>
+                                <span>Mon, Nov 3, 2025, 09:15 AM</span>
+                            </div>
+                            <div class="appointment-info">
+                                <i class="fas fa-tag"></i>
+                                <span>Nutritional Consultation</span>
+                            </div>
+                            <div class="mt-3">
+                                <button class="btn-report-issue" onclick="reportConflict(2)">
+                                    <i class="fas fa-exclamation-triangle me-2"></i> Report Issue
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer text-center">
+                        <a href="/book.html" class="btn btn-primary">Book New Appointment</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Latest Reports -->
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-file-medical me-2"></i> Latest Reports
+                    </div>
+                    <div class="card-body">
+                        <div class="report-item">
+                            <div class="report-icon">
+                                <i class="fas fa-flask"></i>
+                            </div>
+                            <div class="report-info">
+                                <div class="report-title">Blood Work Results</div>
+                                <div class="report-date">October 10, 2025</div>
+                            </div>
+                            <a href="#" class="download-btn">
+                                <i class="fas fa-download"></i> PDF
+                            </a>
+                        </div>
+
+                        <div class="report-item">
+                            <div class="report-icon">
+                                <i class="fas fa-heart"></i>
+                            </div>
+                            <div class="report-info">
+                                <div class="report-title">Cardiac Assessment</div>
+                                <div class="report-date">September 28, 2025</div>
+                            </div>
+                            <a href="#" class="download-btn">
+                                <i class="fas fa-download"></i> PDF
+                            </a>
+                        </div>
+
+                        <div class="report-item">
+                            <div class="report-icon">
+                                <i class="fas fa-lungs"></i>
+                            </div>
+                            <div class="report-info">
+                                <div class="report-title">Respiratory Function Test</div>
+                                <div class="report-date">August 15, 2025</div>
+                            </div>
+                            <a href="#" class="download-btn">
+                                <i class="fas fa-download"></i> PDF
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-footer text-center">
+                        <a href="/patient-reports.html" class="btn btn-primary">View All Reports</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activities -->
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-history me-2"></i> Recent Activities
+                    </div>
+                    <div class="card-body">
+                        <div class="activity-item">
+                            <div class="activity-icon">
+                                <i class="fas fa-clipboard-check"></i>
+                            </div>
+                            <div class="activity-info">
+                                <div class="activity-title">Completed a health questionnaire</div>
+                                <div class="activity-date">Today, 09:45 AM</div>
+                            </div>
+                        </div>
+
+                        <div class="activity-item">
+                            <div class="activity-icon">
+                                <i class="fas fa-calendar-plus"></i>
+                            </div>
+                            <div class="activity-info">
+                                <div class="activity-title">Booked appointment with Dr. Michael Chen</div>
+                                <div class="activity-date">Oct 17, 2025</div>
+                            </div>
+                        </div>
+
+                        <div class="activity-item">
+                            <div class="activity-icon">
+                                <i class="fas fa-file-medical-alt"></i>
+                            </div>
+                            <div class="activity-info">
+                                <div class="activity-title">Updated personal health records</div>
+                                <div class="activity-date">Oct 15, 2025</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer text-center">
+                        <a href="#" class="btn btn-primary">View Activity Log</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0">&copy; 2025 FitVital Hub. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <a href="#" class="text-white me-3">Privacy Policy</a>
+                    <a href="#" class="text-white me-3">Terms of Service</a>
+                    <a href="#" class="text-white">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals for Change Password and Delete Account remain unchanged -->
+
+    <!-- Loading Spinner -->
+    <div id="loading">
+        <div class="loader"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load user profile information
+            loadUserProfile();
+
+            // Initialize chart
+            const ctx = document.getElementById('progressChart').getContext('2d');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+                    datasets: [{
+                        label: 'Weight (kg)',
+                        data: [81.5, 80.2, 79.0, 77.5, 76.8, 76.2],
+                        borderColor: '#4CAF50',
+                        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 75,
+                            max: 83
+                        }
+                    }
+                }
+            });
+        });
+
+        // Function to load user profile data
+        function loadUserProfile() {
+            // In a production environment, this would be an API call to get the current user info
+            fetch('/api/users/current')
+                .then(response => {
+                    if (response.ok) return response.json();
+                    throw new Error('Failed to load user data');
+                })
+                .then(userData => {
+                    // Update user name in the navigation bar
+                    document.getElementById('userFullName').textContent = userData.fullName || 'Patient User';
+
+                    // Set profile image URL from user data or use default
+                    const profileImageUrl = userData.profileImageUrl || '/profile-pictures/8_1760892494308_vector-icon-young-mans-avatar-600nw-2418817965.webp';
+                    document.getElementById('userAvatar').src = profileImageUrl;
+
+                    // Also update the welcome message to include the patient's first name
+                    if (userData.fullName) {
+                        const firstName = userData.fullName.split(' ')[0];
+                        const welcomeMessage = document.querySelector('.text-muted');
+                        if (welcomeMessage) {
+                            welcomeMessage.textContent = `Welcome back, ${firstName}! Here's your health summary as of October 20, 2025`;
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading user data:', error);
+                    // Set default profile image if API call fails
+                    document.getElementById('userAvatar').src = '/profile-pictures/8_1760892494308_vector-icon-young-mans-avatar-600nw-2418817965.webp';
+                });
+        }
+
+        function reportConflict(id) {
+            alert(`Reporting issue for appointment #${id}. This would open a form in a real application.`);
+        }
+    </script>
+</body>
+</html>

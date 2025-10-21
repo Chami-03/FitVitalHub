@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitVital Hub - My Health Reports</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(rgba(17, 17, 17, 0.85), rgba(17, 17, 17, 0.95)),
+            url('https://images.unsplash.com/photo-1544367567002-365d6cc30898?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80')
+            no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: rgba(33, 150, 243, 0.94);
+            color: white;
+            height: 100vh;
+            padding: 30px 25px;
+            backdrop-filter: blur(12px);
+            border-right: 1px solid rgba(255, 255, 255, 0.15);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 300px;
+            z-index: 100;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+            box-shadow: 5px 0 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .content {
+            margin-left: 300px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: rgba(34, 34, 34, 0.75);
+            border: 1px solid #333;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            margin-bottom: 22px;
+            backdrop-filter: blur(6px);
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+            border-color: #2196F3;
+        }
+
+        #loading {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .user-profile {
+            background-color: rgba(255, 255, 255, 0.12);
+            padding: 22px;
+            border-radius: 14px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .user-profile img {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .sidebar h4 {
+            font-weight: 700;
+            margin-bottom: 30px;
+            font-size: 1.6rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar ul li {
+            margin-bottom: 14px;
+        }
+
+        .sidebar ul li a {
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            display: block;
+            transition: all 0.25s;
+            font-weight: 500;
+            font-size: 1.05rem;
+        }
+
+        .sidebar ul li a:hover,
+        .sidebar ul li a.active {
+            background: rgba(255, 255, 255, 0.18);
+            transform: translateX(6px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .sidebar ul li a i {
+            margin-right: 12px;
+            width: 28px;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        .content h2 {
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #fff;
+            font-size: 2.2rem;
+        }
+
+        .content p.text-muted {
+            color: #bbb;
+            margin-bottom: 28px;
+            font-size: 1.1rem;
+        }
+
+        .badge {
+            font-weight: 600;
+        }
+
+        .reports-table {
+            background: rgba(34, 34, 34, 0.75);
+            color: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .reports-table th {
+            background-color: rgba(33, 150, 243, 0.2);
+            font-weight: 600;
+            border-color: #444;
+        }
+
+        .reports-table td {
+            border-color: #444;
+            vertical-align: middle;
+        }
+
+        .download-btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .account-options {
+            margin-top: 18px;
+        }
+
+        .account-link {
+            color: rgba(255, 255, 255, 0.88);
+            font-size: 1rem;
+            display: block;
+            padding: 8px 0;
+            transition: all 0.25s ease;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .account-link:hover {
+            color: white;
+            transform: translateX(6px);
+        }
+
+        .account-link i {
+            margin-right: 10px;
+            width: 24px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        /* Modal styling */
+        .modal-content {
+            background-color: #2a2a2a;
+            color: white;
+            border: 1px solid #444;
+            border-radius: 12px;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid #444;
+        }
+
+        .modal-footer {
+            border-top: 1px solid #444;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1199px) {
+            .sidebar {
+                width: 280px;
+            }
+            .content {
+                margin-left: 280px;
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 250px;
+            }
+            .content {
+                margin-left: 250px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 20px;
+                box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            }
+            .content {
+                margin-left: 0;
+                padding: 20px;
+            }
+            body {
+                background-attachment: scroll;
+            }
+            .user-profile img {
+                width: 65px;
+                height: 65px;
+            }
+            .content h2 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="d-flex">
+    <div class="sidebar">
+        <h4>FitVital Hub</h4>
+
+        <!-- User Profile Section -->
+        <div class="user-profile" data-aos="fade-right">
+            <div class="d-flex align-items-center">
+                <img src="" alt="User Avatar" class="me-3" id="userAvatar">
+                <div>
+                    <h6 class="mb-1" id="userFullName"></h6>
+                    <small class="text-light-emphasis" id="userEmail"></small>
+                </div>
+            </div>
+            <div class="account-options">
+                <a href="/my-account.html" class="account-link"><i class="bi bi-person-gear"></i> Edit Profile</a>
+                <a href="#" class="account-link" data-bs-toggle="modal" data-bs-target="#changePasswordModal"><i class="bi bi-key"></i> Change Password</a>
+            </div>
+        </div>
+
+        <ul class="list-unstyled">
+            <li><a href="/patient-dashboard.html"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+            <li><a href="/book.html"><i class="bi bi-calendar-plus"></i>Book Checkup</a></li>
+            <li><a href="/diet.html"><i class="bi bi-apple"></i>Diet Plans</a></li>
+            <li><a href="/patient-reports.html" class="active"><i class="bi bi-file-text"></i>View Reports</a></li>
+            <li><a href="/feedback.html"><i class="bi bi-chat-dots"></i>Feedback & Tracker</a></li>
+            <li><a href="/login.html"><i class="bi bi-box-arrow-right"></i>Logout</a></li>
+        </ul>
+    </div>
+
+    <div class="content">
+        <h2>My Health Reports</h2>
+        <p class="text-muted">View and download your health reports from past appointments.</p>
+
+        <!-- Reports filter options -->
+        <div class="card mb-4" data-aos="fade-up">
+            <div class="card-body">
+                <h5 class="mb-3">Filter Reports</h5>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="reportTypeFilter" class="form-label">Report Type</label>
+                        <select class="form-select bg-dark text-white border-secondary" id="reportTypeFilter">
+                            <option value="">All Types</option>
+                            <option value="Blood Test">Blood Test</option>
+                            <option value="X-Ray">X-Ray</option>
+                            <option value="CT Scan">CT Scan</option>
+                            <option value="MRI">MRI</option>
+                            <option value="Ultrasound">Ultrasound</option>
+                            <option value="Physical Examination">Physical Examination</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="startDate" class="form-label">From Date</label>
+                        <input type="date" class="form-control bg-dark text-white border-secondary" id="startDate">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="endDate" class="form-label">To Date</label>
+                        <input type="date" class="form-control bg-dark text-white border-secondary" id="endDate">
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end mt-3">
+                    <button class="btn btn-outline-light me-2" id="resetFilters">Reset</button>
+                    <button class="btn btn-primary" id="applyFilters">Apply Filters</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports table section -->
+        <div class="card" data-aos="fade-up">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table reports-table">
+                        <thead>
+                            <tr>
+                                <th>Report ID</th>
+                                <th>Report Type</th>
+                                <th>Visit Date</th>
+                                <th>Upload Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patientReportsTable">
+                            <!-- Report data will be loaded here dynamically -->
+                            <tr id="loadingRow">
+                                <td colspan="6" class="text-center py-4">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                    <p class="mt-2">Loading your health reports...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <!-- No reports message -->
+                <div id="noReportsMessage" class="alert alert-info text-center d-none">
+                    <i class="bi bi-info-circle me-2"></i>
+                    No health reports found. Reports will appear here after your doctor uploads them.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Preview Modal -->
+<div class="modal fade" id="reportViewModal" tabindex="-1" aria-labelledby="reportViewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="reportViewModalLabel">Report Preview</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center" id="reportPreviewContent">
+                <!-- Report content will be displayed here -->
+                <div class="d-flex justify-content-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <a href="#" class="btn btn-primary" id="downloadReportBtn" download>
+                    <i class="bi bi-download me-1"></i> Download Report
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="changePasswordModalLabel">Change Password</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="changePasswordForm">
+                    <div class="mb-3">
+                        <label for="currentPassword" class="form-label">Current Password</label>
+                        <input type="password" class="form-control bg-dark text-white border-secondary" id="currentPassword" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="newPassword" class="form-label">New Password</label>
+                        <input type="password" class="form-control bg-dark text-white border-secondary" id="newPassword" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                        <input type="password" class="form-control bg-dark text-white border-secondary" id="confirmPassword" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="savePasswordBtn">Update Password</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script src="js/patient-reports.js"></script>
+</body>
+</html>

@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitVital Hub - Dietitian Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2196F3;
+            --secondary-color: #4CAF50;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-top: 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: var(--primary-color);
+            color: white;
+            padding: 10px 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .nav-link {
+            color: white !important;
+            margin: 0 10px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            transform: translateY(-2px);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: white;
+            transition: width 0.3s;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 20px;
+        }
+
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 20px;
+            border: none;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: 600;
+        }
+
+        .dashboard-stats {
+            background: linear-gradient(135deg, var(--primary-color), #64b5f6);
+            color: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+        }
+
+        .profile-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 10px;
+            border: 2px solid white;
+        }
+
+        .dropdown-menu {
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border: none;
+            padding: 10px;
+        }
+
+        .dropdown-item {
+            border-radius: 5px;
+            padding: 8px 15px;
+            transition: background-color 0.3s;
+        }
+
+        #loading {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2000;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loader {
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid var(--primary-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 2s linear infinite;
+        }
+
+        .footer {
+            background-color: var(--dark-color);
+            color: white;
+            text-align: center;
+            padding: 15px 0;
+            margin-top: auto;
+        }
+
+        .patient-avatar {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 50%;
+            margin-right: 10px;
+            border: 2px solid var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar navbar-expand-lg topbar">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-heartbeat me-2"></i>FitVital Hub</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/dietitian-dashboard.html"><i class="fas fa-home me-1"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/diet-management.html"><i class="fas fa-apple-alt me-1"></i> Manage Diet Plans</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/patients.html"><i class="fas fa-users me-1"></i> View Patients</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Scheduling.html"><i class="fas fa-calendar-alt me-1"></i> Appointments</a>
+                    </li>
+                </ul>
+                <!-- Profile dropdown moved to the right -->
+                <div class="dropdown user-profile">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <img src="https://images.unsplash.com/photo-1607990283143-e81e7a2c9349?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Profile" class="profile-pic" id="userProfileImage">
+                        <span class="d-none d-md-inline" id="userFullName">Emma Davis, RD</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                        <li><a class="dropdown-item" href="/my-account.html"><i class="fas fa-user me-2"></i>My Profile</a></li>
+                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#changePasswordModal"><i class="fas fa-key me-2"></i>Change Password</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteAccountModal"><i class="fas fa-trash-alt me-2"></i>Delete Account</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/login.html"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container main-content">
+        <div class="row mb-4">
+            <div class="col">
+                <h2 class="mb-3">Dietitian Dashboard</h2>
+                <p class="text-muted">Welcome back, Emma! Here's an overview of your nutrition plans and patients.</p>
+            </div>
+        </div>
+
+        <!-- Stats Overview Cards -->
+        <div class="row mb-4" data-aos="fade-up">
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="dashboard-stats text-center">
+                    <i class="fas fa-users stat-icon"></i>
+                    <h3>32</h3>
+                    <p class="mb-0">Active Patients</p>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="dashboard-stats text-center">
+                    <i class="fas fa-clipboard-list stat-icon"></i>
+                    <h3>18</h3>
+                    <p class="mb-0">Diet Plans</p>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="dashboard-stats text-center">
+                    <i class="fas fa-calendar-check stat-icon"></i>
+                    <h3>6</h3>
+                    <p class="mb-0">Consultations Today</p>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="dashboard-stats text-center">
+                    <i class="fas fa-chart-bar stat-icon"></i>
+                    <h3>85%</h3>
+                    <p class="mb-0">Plan Success Rate</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6" data-aos="fade-right">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-user-check me-2"></i> Patient Assignments
+                    </div>
+                    <div class="card-body" id="patientAssignments">
+                        <p>Loading patient assignments...</p>
+                    </div>
+                    <div class="card-footer text-center">
+                        <a href="/patients.html" class="btn btn-primary">View All Patients</a>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-utensils me-2"></i> Popular Diet Plans
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group list-group-flush">
+                            <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">Mediterranean Diet</h6>
+                                    <p class="text-muted small mb-0">12 active patients</p>
+                                </div>
+                                <span class="badge bg-success rounded-pill">4.8/5</span>
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">Low Carb / High Protein</h6>
+                                    <p class="text-muted small mb-0">8 active patients</p>
+                                </div>
+                                <span class="badge bg-success rounded-pill">4.5/5</span>
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">Balanced Macros Plan</h6>
+                                    <p class="text-muted small mb-0">6 active patients</p>
+                                </div>
+                                <span class="badge bg-primary rounded-pill">4.2/5</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-footer text-center">
+                        <a href="/diet.html" class="btn btn-primary">View All Plans</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-line me-2"></i> Diet Plan Effectiveness
+                    </div>
+                    <div class="card-body">
+                        <canvas id="effectivenessChart" height="280"></canvas>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-calendar me-2"></i> Today's Consultations
+                    </div>
+                    <div class="card-body" id="todayConsultations">
+                        <p>Loading consultations...</p>
+                    </div>
+                    <div class="card-footer text-center">
+                        <a href="/Scheduling.html" class="btn btn-primary">View All Appointments</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p class="mb-0">&copy; 2025 FitVital Hub. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Loading Spinner -->
+    <div id="loading">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="changePasswordModalLabel">Change Password</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="changePasswordForm">
+                        <div class="mb-3">
+                            <label for="currentPassword" class="form-label">Current Password</label>
+                            <input type="password" class="form-control" id="currentPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newPassword" class="form-label">New Password</label>
+                            <input type="password" class="form-control" id="newPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                            <input type="password" class="form-control" id="confirmPassword" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="savePasswordBtn">Update Password</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Account Modal -->
+    <div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-labelledby="deleteAccountModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="deleteAccountModalLabel">Delete Account</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i> Warning: This action cannot be undone.
+                    </div>
+                    <p>Are you sure you want to permanently delete your account? This will remove all your data including diet plans, patient records, and consultation history.</p>
+                    <form id="deleteAccountForm">
+                        <div class="mb-3">
+                            <label for="passwordConfirm" class="form-label">Enter your password to confirm</label>
+                            <input type="password" class="form-control" id="passwordConfirm" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete My Account</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+
+        // Function to load and set the user profile image
+        function loadUserProfile() {
+            // Show loading indicator
+            document.getElementById('loading').style.display = 'block';
+
+            fetch('/api/users/current')
+                .then(response => {
+                    if (response.ok) {
+                        return response.json();
+                    }
+                    throw new Error('Failed to load user data');
+                })
+                .then(userData => {
+                    // Update user name
+                    document.getElementById('userFullName').textContent = userData.fullName || 'Dietitian User';
+
+                    if (userData.role) {
+                        sessionStorage.setItem('userRole', userData.role);
+                    }
+
+                    // Handle profile image
+                    const profileImageElement = document.getElementById('userProfileImage');
+
+                    // Check if user has a profile image
+                    if (userData.profileImageUrl) {
+                        // Use the user's profile image
+                        profileImageElement.src = userData.profileImageUrl;
+
+                        // Add error handler in case the image fails to load
+                        profileImageElement.onerror = function() {
+                            console.warn('Failed to load user profile image, using default image');
+                            // Fall back to default image if user's image fails to load
+                            this.src = 'https://images.unsplash.com/photo-1607990283143-e81e7a2c9349?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80';
+                            // Remove the error handler to prevent infinite loops
+                            this.onerror = null;
+                        };
+                    } else {
+                        // If no profile image is set, use the default
+                        profileImageElement.src = 'https://images.unsplash.com/photo-1607990283143-e81e7a2c9349?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80';
+                    }
+
+                    console.log('User profile loaded successfully');
+                })
+                .catch(error => {
+                    console.error('Error loading user profile:', error);
+                })
+                .finally(() => {
+                    // Hide loading indicator
+                    document.getElementById('loading').style.display = 'none';
+                });
+        }
+
+        window.onload = function() {
+            // Load user profile data including the profile picture
+            loadUserProfile();
+
+            // Rest of the existing window.onload code
+            document.getElementById('patientAssignments').innerHTML = `
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex align-items-center">
+                            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80" class="patient-avatar">
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between">
+                                    <h6 class="mb-0">Emma Wilson</h6>
+                                    <span class="badge bg-success">Weight Loss</span>
+                                </div>
+                                <small class="text-muted">Mediterranean Diet - Since Aug 15</small>
+                            </div>
+                        </div>
+                        <div class="list-group-item d-flex align-items-center">
+                            <img src="https://images.unsplash.com/photo-1566492031773-4f4e44671857?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80" class="patient-avatar">
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between">
+                                    <h6 class="mb-0">Michael Brown</h6>
+                                    <span class="badge bg-info">Muscle Gain</span>
+                                </div>
+                                <small class="text-muted">High Protein Plan - Since Sep 2</small>
+                            </div>
+                        </div>
+                        <div class="list-group-item d-flex align-items-center">
+                            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80" class="patient-avatar">
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between">
+                                    <h6 class="mb-0">Sophia Rodriguez</h6>
+                                    <span class="badge bg-warning text-dark">Maintenance</span>
+                                </div>
+                                <small class="text-muted">Balanced Macros - Since Aug 28</small>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+            document.getElementById('todayConsultations').innerHTML = `
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-0">Robert Johnson</h6>
+                                <small class="text-muted">Initial Diet Assessment</small>
+                            </div>
+                            <span class="badge bg-primary">10:30 AM</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-0">Maria Garcia</h6>
+                                <small class="text-muted">Monthly Diet Review</small>
+                            </div>
+                            <span class="badge bg-primary">1:15 PM</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-0">David Chen</h6>
+                                <small class="text-muted">Nutrition Planning</small>
+                            </div>
+                            <span class="badge bg-primary">3:45 PM</span>
+                        </div>
+                    </div>
+                `;
+
+            const ctx = document.getElementById('effectivenessChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mediterranean', 'Low Carb', 'Balanced', 'Vegetarian', 'Keto'],
+                    datasets: [{
+                        label: 'Success Rate (%)',
+                        data: [88, 75, 82, 70, 65],
+                        backgroundColor: [
+                            'rgba(40, 167, 69, 0.7)',
+                            'rgba(0, 123, 255, 0.7)',
+                            'rgba(23, 162, 184, 0.7)',
+                            'rgba(255, 193, 7, 0.7)',
+                            'rgba(108, 117, 125, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(40, 167, 69, 1)',
+                            'rgba(0, 123, 255, 1)',
+                            'rgba(23, 162, 184, 1)',
+                            'rgba(255, 193, 7, 1)',
+                            'rgba(108, 117, 125, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#333'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'Success Rate (%)',
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Diet Plan Types',
+                            }
+                        }
+                    }
+                }
+            });
+
+            document.getElementById('savePasswordBtn').addEventListener('click', function() {
+                const currentPassword = document.getElementById('currentPassword').value;
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+
+                if (!currentPassword || !newPassword || !confirmPassword) {
+                    alert('Please fill in all password fields');
+                    return;
+                }
+
+                if (newPassword !== confirmPassword) {
+                    alert('New passwords do not match');
+                    return;
+                }
+
+                fetch('/api/users/change-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        currentPassword: currentPassword,
+                        newPassword: newPassword
+                    })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.message) {
+                            alert(data.message);
+                            if (response.ok) {
+                                const modal = bootstrap.Modal.getInstance(document.getElementById('changePasswordModal'));
+                                modal.hide();
+                                document.getElementById('changePasswordForm').reset();
+                            }
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error changing password:', error);
+                        alert('An error occurred while changing your password');
+                    });
+            });
+
+            document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+                const password = document.getElementById('passwordConfirm').value;
+
+                if (!password) {
+                    alert('Please enter your password to confirm deletion');
+                    return;
+                }
+
+                fetch('/api/users/delete-account', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        password: password
+                    })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        alert(data.message);
+                        if (response.ok) {
+                            window.location.href = '/login.html';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error deleting account:', error);
+                        alert('An error occurred while attempting to delete your account');
+                    });
+            });
+        };
+    </script>
+</body>
+</html>
